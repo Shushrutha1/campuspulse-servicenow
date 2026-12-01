@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_documentation element="previous_state" label="Previous State" language="en" table="x_snc_campuspulse_student_journey_activity">
+        <sys_documentation action="INSERT_OR_UPDATE">
+            <element>previous_state</element>
+            <help/>
+            <hint/>
+            <label>Previous State</label>
+            <language>en</language>
+            <name>x_snc_campuspulse_student_journey_activity</name>
+            <plural>Previous States</plural>
+            <sys_class_name>sys_documentation</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-29 10:53:20</sys_created_on>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>Previous State</sys_name>
+            <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+            <sys_update_name>sys_documentation_x_snc_campuspulse_student_journey_activity_previous_state_en</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-29 10:53:20</sys_updated_on>
+            <url/>
+            <url_target/>
+        </sys_documentation>
+    </sys_documentation>
+</record_update>

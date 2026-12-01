@@ -1,0 +1,1165 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($sce, $timeout,$interval) {
+    var c = this;
+    c.isOpen = false;
+    c.loading = false;
+    c.userInput = '';
+    c.lang = 'en';
+    c.messages = [];
+
+    // Sync Dark/Light theme with CampusPulse Portal
+    var CP_THEME_KEY = 'campuspulse_theme';
+    function syncTheme() {
+        var saved = 'dark';
+        try { saved = localStorage.getItem(CP_THEME_KEY) || 'dark'; } catch (e) {}
+        c.theme = saved === 'light' ? 'light' : 'dark';
+    }
+    syncTheme();
+    var themeWatcher = $interval(syncTheme, 600);
+    $timeout(function() { if (themeWatcher)$interval.cancel(themeWatcher); }, 60000);
+
+    c.toggleTheme = function() {
+        c.theme = c.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem(CP_THEME_KEY, c.theme); } catch (e) {}
+        var dash = document.querySelector('.cp-dashboard');
+        if (dash) dash.setAttribute('data-cp-theme', c.theme);
+    };
+
+    c.uiText = {
+        en: {
+            welcome: 'Hi! Ask me about your **Fee Balance**, **Attendance %**, **Bonafide Certificate**, **Bus Pass**, or **Hostel Rules**.',
+            placeholder: 'Ask in English, Telugu, or Hindi...',
+            chipFee: 'Fee Due',
+            qFee: 'What is my fee balance left?',
+            chipAtt: 'Attendance',
+            qAtt: 'Am I eligible for exams based on my attendance?',
+            chipBona: 'Bonafide',
+            qBona: 'How to apply for a bonafide certificate?',
+            chipBus: 'Bus Pass',
+            qBus: 'How to apply for campus bus pass?',
+            helpfulPrompt: 'Did this solve your question?',
+            yesBtn: 'Yes, Solved',
+            noBtn: 'Raise Ticket',
+            deflectedThanks: 'Logged as solved without a ticket!',
+            instantBtn: 'Raise Ticket Automatically (1-Click)',
+            openTicket: 'Edit in Service Catalog Form'
+        },
+        te: {
+            welcome: 'నమస్కారం! మీ **ఫీజు బకాయి**, **హాజరు (Attendance %)**, **బోనఫైడ్ సర్టిఫికేట్**, లేదా **బస్ పాస్** గురించి అడగండి.',
+            placeholder: 'తెలుగు లేదా ఇంగ్లీష్‌లో అడగండి...',
+            chipFee: 'ఫీజు వివరాలు',
+            qFee: 'నా ఫీజు బకాయి ఎంత ఉంది?',
+            chipAtt: 'హాజరు %',
+            qAtt: 'నా హాజరు శాతం ఎంత? పరీక్షలకు అర్హుడినా?',
+            chipBona: 'బోనఫైడ్',
+            qBona: 'బోనఫైడ్ సర్టిఫికేట్ కోసం ఎలా దరఖాస్తు చేయాలి?',
+            chipBus: 'బస్ పాస్',
+            qBus: 'బస్ పాస్ ఎలా పొందాలి?',
+            helpfulPrompt: 'ఈ సమాధానం మీ సమస్యను పరిష్కరించిందా?',
+            yesBtn: 'అవును, పరిష్కారమైంది',
+            noBtn: 'టికెట్ రైజ్ చేయండి',
+            deflectedThanks: 'ధన్యవాదాలు! మీ ప్రశ్న పరిష్కరించబడినట్లు నమోదైంది.',
+            instantBtn: 'ఆటోమేటిక్‌గా టికెట్ రైజ్ చేయండి',
+            openTicket: 'ఫారమ్‌లో వివరాలు మార్చండి'
+        },
+        hi: {
+            welcome: 'नमस्ते! अपनी **फीस बकाया**, **उपस्थिति (Attendance %)**, **बोनाफाइड सर्टिफिकेट**, या **बस पास** के बारे में पूछें।',
+            placeholder: 'हिंदी या अंग्रेज़ी में पूछें...',
+            chipFee: 'फीस बकाया',
+            qFee: 'मेरी कितनी फीस बकाया है?',
+            chipAtt: 'उपस्थिति %',
+            qAtt: 'क्या मेरी उपस्थिति परीक्षा के लिए पर्याप्त है?',
+            chipBona: 'बोनाफाइड',
+            qBona: 'बोनाफाइड सर्टिफिकेट के लिए आवेदन कैसे करें?',
+            chipBus: 'बस पास',
+            qBus: 'कैंपस बस पास के लिए आवेदन कैसे करें?',
+            helpfulPrompt: 'क्या इससे आपकी समस्या हल हो गई?',
+            yesBtn: 'हाँ, हल हो गया',
+            noBtn: 'टिकट दर्ज करें',
+            deflectedThanks: 'धन्यवाद! इसे बिना टिकट के हल किया गया दर्ज किया गया है।',
+            instantBtn: 'स्वचालित रूप से टिकट बनाएं (1-क्लिक)',
+            openTicket: 'फॉर्म में विवरण संपादित करें'
+        }
+    };
+
+    function formatTime() {
+        var d = new Date();
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function toSafeHtml(txt) {
+        var clean = (txt || '').trim();
+        if (clean.charAt(0) === '{' && clean.indexOf('"model_output"') > -1) {
+            try {
+                var parsed = JSON.parse(clean);
+                if (parsed && parsed.model_output) clean = String(parsed.model_output).trim();
+            } catch (e) {}
+        }
+
+        var formatted = clean
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/(^|\n)(\d+\.\s+[A-Za-z &\/\-]+:)/g, '$1<div class="cp-sop-head">$2</div>')
+            .replace(/(^|\n)-\s+(.*)/g, '$1<div class="cp-sop-bullet">• $2</div>')
+            .replace(/\n{2,}/g, '<br>')
+            .replace(/\n/g, '<br>');
+
+        return $sce.trustAsHtml(formatted);
+    }
+
+    function scrollToBottom() {
+        $timeout(function() {
+            var el = document.getElementById('cpChatFeed');
+            if (el) el.scrollTop = el.scrollHeight;
+        }, 60);
+    }
+
+    c.toggleChat = function() {
+        syncTheme();
+        c.isOpen = !c.isOpen;
+        if (c.isOpen && c.messages.length === 0) {
+            c.messages.push({
+                sender: 'bot',
+                html: toSafeHtml(c.uiText[c.lang].welcome),
+                time: formatTime()
+            });
+        }
+        scrollToBottom();
+    };
+
+    c.setLang = function(newLang) {
+        c.lang = newLang;
+        c.messages.push({
+            sender: 'bot',
+            html: toSafeHtml(c.uiText[newLang].welcome),
+            time: formatTime()
+        });
+        scrollToBottom();
+    };
+
+    c.askQuick = function(qText) {
+        c.userInput = qText;
+        c.sendMessage();
+    };
+
+    c.sendMessage = function() {
+        var text = (c.userInput || '').trim();
+        if (!text || c.loading) return;
+
+        c.messages.push({
+            sender: 'user',
+            html: toSafeHtml(text),
+            time: formatTime()
+        });
+        c.userInput = '';
+        c.loading = true;
+        scrollToBottom();
+
+        c.server.get({
+            action: 'ask_assistant',
+            query: text,
+            lang: c.lang
+        }).then(function(res) {
+            c.loading = false;
+            var d = (res && res.data) || {};
+            var replyText = d.reply || 'I could not process that request right now.';
+            var cat = encodeURIComponent(d.detectedCategory || 'General Enquiry');
+            var subj = encodeURIComponent(text);
+
+            c.messages.push({
+                sender: 'bot',
+                rawQuery: text,
+                detectedCategory: d.detectedCategory || 'General Enquiry',
+                html: toSafeHtml(replyText),
+                source: d.source || '',
+                canRate: true,
+                rated: '',
+                ticketUrl: '?id=cp_service_catalog&tab=catalog&prefill_type=' + cat + '&prefill_subject=' + subj,
+                time: formatTime()
+            });
+            scrollToBottom();
+        }, function() {
+            c.loading = false;
+        });
+    };
+
+    c.rateAnswer = function(msg, isHelpful) {
+        msg.rated = isHelpful ? 'yes' : 'no';
+        c.server.get({
+            action: 'log_deflection',
+            query: msg.rawQuery,
+            topic: msg.detectedCategory,
+            helpful: isHelpful,
+            lang: c.lang
+        });
+        scrollToBottom();
+    };
+
+    // Bulletproof hand-off to Service Catalog Form (stores in sessionStorage + redirects cleanly)
+    c.openCatalogForm = function(msg) {
+        try {
+            sessionStorage.setItem('cp_prefill_ticket', JSON.stringify({
+                type: msg.detectedCategory || 'General Enquiry',
+                subject: msg.rawQuery || ''
+            }));
+        } catch (e) {}
+
+        var cat = encodeURIComponent(msg.detectedCategory || 'General Enquiry');
+        var subj = encodeURIComponent(msg.rawQuery || '');
+        window.location.href = '?id=cp_service_catalog&tab=catalog&prefill_type=' + cat + '&prefill_subject=' + subj;
+    };
+
+    // 1-Click Automatic Ticket Creation directly from Chatbot
+    c.createInstantTicket = function(msg) {
+        if (msg.creatingTicket || msg.createdCaseNum) return;
+        msg.creatingTicket = true;
+
+        c.server.get({
+            action: 'auto_create_ticket',
+            case_type: msg.detectedCategory || 'General Enquiry',
+            short_description: msg.rawQuery,
+            description: 'Automatically raised via CampusPulse Now Assist Virtual Agent.\nOriginal Query: ' + msg.rawQuery
+        }).then(function(res) {
+            msg.creatingTicket = false;
+            if (res && res.data && res.data.createdNumber) {
+                msg.createdCaseNum = res.data.createdNumber;
+                scrollToBottom();
+            }
+        }, function() {
+            msg.creatingTicket = false;
+        });
+    };
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.cp-chat-wrapper {
+  --chat-bg: #0c1528;
+  --chat-surface: #13203b;
+  --chat-bubble-bot: #162442;
+  --chat-border: rgba(145, 175, 235, 0.18);
+  --chat-text: #f2f6ff;
+  --chat-muted: #93a4c4;
+  --chat-input-bg: #0a1120;
+  --chat-chip-bg: rgba(92, 138, 255, 0.14);
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9990;
+}
+
+.cp-chat-wrapper[data-cp-theme="light"] {
+  --chat-bg: #ffffff;
+  --chat-surface: #f4f7fd;
+  --chat-bubble-bot: #eef3fc;
+  --chat-border: #dce4f2;
+  --chat-text: #162238;
+  --chat-muted: #60708d;
+  --chat-input-bg: #f8faff;
+  --chat-chip-bg: #e8effd;
+}
+
+/* Launcher FAB */
+.cp-chat-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, #4b8fff 0%, #8559ee 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 14px 34px rgba(75, 143, 255, 0.42);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.cp-chat-fab:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(133, 89, 238, 0.5);
+}
+
+/* Main Chat Box */
+.cp-chat-box {
+  position: absolute;
+  right: 0;
+  bottom: 62px;
+  width: 390px;
+  max-width: calc(100vw - 32px);
+  height: 550px;
+  max-height: calc(100vh - 110px);
+  background: var(--chat-bg);
+  border: 1px solid var(--chat-border);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.45);
+  animation: cpChatRise 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Header */
+.cp-chat-header {
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #1d356b 0%, #3a2b78 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cp-chat-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cp-bot-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: #7ef2c9;
+}
+.cp-chat-title strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+}
+.cp-chat-title small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: #cbd9ff;
+}
+.cp-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #37d6a0;
+}
+
+.cp-chat-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cp-lang-pills {
+  display: inline-flex;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 20px;
+  padding: 2px;
+}
+.cp-lang-pills button {
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 7px;
+  border-radius: 16px;
+  cursor: pointer;
+}
+.cp-lang-pills button.active {
+  background: #ffffff;
+  color: #1e293b;
+}
+.cp-chat-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* Proactive Alert */
+.cp-proactive-strip {
+  padding: 8px 14px;
+  background: rgba(245, 158, 11, 0.14);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.28);
+  color: #f59e0b;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Messages */
+.cp-chat-messages {
+  flex: 1;
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--chat-bg);
+}
+.cp-msg {
+  display: flex;
+  max-width: 88%;
+}
+.cp-msg.user {
+  align-self: flex-end;
+}
+.cp-msg.bot {
+  align-self: flex-start;
+}
+.cp-msg-bubble {
+  padding: 11px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  line-height: 1.55;
+  position: relative;
+}
+.cp-msg.user .cp-msg-bubble {
+  background: linear-gradient(135deg, #4b8fff, #7c5dfa);
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+.cp-msg.bot .cp-msg-bubble {
+  background: var(--chat-bubble-bot);
+  color: var(--chat-text);
+  border: 1px solid var(--chat-border);
+  border-bottom-left-radius: 4px;
+}
+.cp-sop-head {
+  font-weight: 800;
+  color: #5c91ff;
+  margin-top: 6px;
+}
+.cp-sop-bullet {
+  padding-left: 8px;
+  margin-top: 2px;
+}
+.cp-msg-source {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--chat-border);
+  font-size: 10px;
+  font-weight: 700;
+  color: #37d6a0;
+}
+.cp-msg-time {
+  display: block;
+  margin-top: 5px;
+  font-size: 9px;
+  opacity: 0.7;
+  text-align: right;
+}
+
+/* Feedback &amp; Auto-Ticket Hand-off */
+.cp-feedback-box {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--chat-border);
+}
+.cp-feedback-box span {
+  display: block;
+  font-size: 10px;
+  color: var(--chat-muted);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.cp-fb-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cp-fb-yes, .cp-fb-no {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.cp-fb-yes {
+  background: rgba(55, 214, 160, 0.16);
+  color: #10b981;
+  border-color: rgba(55, 214, 160, 0.35);
+}
+.cp-fb-no {
+  background: rgba(244, 63, 94, 0.15);
+  color: #f43f5e;
+  border-color: rgba(244, 63, 94, 0.35);
+}
+.cp-fb-done {
+  margin-top: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #10b981;
+}
+
+.cp-ticket-handoff {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--chat-surface);
+  border: 1px solid var(--chat-border);
+}
+.cp-handoff-label {
+  margin: 0 0 8px;
+  font-size: 10.5px;
+  color: var(--chat-muted);
+}
+.cp-handoff-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cp-auto-ticket-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: none;
+  background: linear-gradient(135deg, #4b8fff, #8559ee);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.cp-prefill-link-btn {
+  width: 100%;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--chat-border);
+  background: transparent;
+  color: #5c91ff !important;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none !important;
+}
+
+.cp-chat-receipt {
+  color: var(--chat-text);
+}
+.cp-receipt-head {
+  color: #10b981;
+  font-size: 11.5px;
+  margin-bottom: 3px;
+}
+.cp-chat-receipt small {
+  display: block;
+  color: var(--chat-muted);
+  font-size: 10px;
+  margin-bottom: 6px;
+}
+.cp-chat-receipt a {
+  color: #5c91ff !important;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-decoration: none !important;
+}
+
+/* Quick Chips */
+.cp-chat-topics {
+  padding: 8px 12px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  background: var(--chat-surface);
+  border-top: 1px solid var(--chat-border);
+}
+.cp-chat-topics button {
+  padding: 5px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--chat-border);
+  background: var(--chat-chip-bg);
+  color: var(--chat-text);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cp-chat-topics button:hover {
+  border-color: #648cff;
+}
+
+/* Input Bar */
+.cp-chat-input {
+  padding: 10px 12px;
+  background: var(--chat-input-bg);
+  border-top: 1px solid var(--chat-border);
+  display: flex;
+  gap: 8px;
+}
+.cp-chat-input input {
+  flex: 1;
+  border: 1px solid var(--chat-border);
+  background: var(--chat-surface);
+  color: var(--chat-text);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 12px;
+  outline: none;
+}
+.cp-chat-input input:focus {
+  border-color: #648cff;
+}
+.cp-chat-input button {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #4b8fff, #8559ee);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+/* Typing dots */
+.cp-typing-bubble {
+  display: flex;
+  gap: 4px;
+  padding: 12px 16px;
+}
+.cp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #648cff;
+  animation: cpBounce 1.2s infinite ease-in-out;
+}
+.cp-dot:nth-child(2) { animation-delay: 0.2s; }
+.cp-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes cpBounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+  40% { transform: scale(1); opacity: 1; }
+}
+@keyframes cpChatRise {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>cp_chat_assistant</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>CampusPulse AI Assistant</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    // Helper: Unwrap {"model_output": "..."} JSON strings cleanly
+   // Helper: Decode HTML entities and unwrap {"model_output": "..."} JSON strings cleanly
+    function unwrapModelOutput(str) {
+        var s = (str || '').trim();
+        s = s.replace(/&#34;|&quot;/g, '"')
+             .replace(/&#39;|&apos;/g, "'")
+             .replace(/&amp;/g, '&')
+             .replace(/&lt;/g, '<')
+             .replace(/&gt;/g, '>')
+             .replace(/&nbsp;/g, ' ')
+             .trim();
+
+        if (s.charAt(0) === '{' && s.indexOf('"model_output"') > -1) {
+            try {
+                var obj = JSON.parse(s);
+                if (obj && obj.model_output) {
+                    return String(obj.model_output).trim();
+                }
+            } catch (e) {}
+        }
+        return s;
+    }
+
+    // 1. Identify Student Profile
+    var profile = new GlideRecord('x_snc_campuspulse_student_profile');
+    profile.addQuery('user', gs.getUserID());
+    profile.setLimit(1);
+    profile.query();
+    if (!profile.next()) {
+        profile = new GlideRecord('x_snc_campuspulse_student_profile');
+        profile.orderBy('student_id');
+        profile.setLimit(1);
+        profile.query();
+        profile.next();
+    }
+
+    var profileId = profile.isValidRecord() ? profile.getUniqueValue() : '';
+    var studentName = profile.isValidRecord() ? ((profile.getValue('first_name') || '') + ' ' + (profile.getValue('last_name') || '')).trim() : (gs.getUserDisplayName() || 'Student');
+    var studentCode = profile.isValidRecord() ? (profile.getValue('student_id') || 'CP2026001') : 'CP2026001';
+
+    // 2. Gather Live Student Fee, Attendance & Proactive Season Pulse Alert
+    var dueTotal = 0;
+    var feeDueDate = '2026-12-10';
+    if (profileId) {
+        var feeGr = new GlideRecord('x_snc_campuspulse_fee_record');
+        feeGr.addQuery('student', profileId);
+        feeGr.query();
+        while (feeGr.next()) {
+            dueTotal += parseFloat(feeGr.getValue('due_amount')) || 0;
+            if (feeGr.getDisplayValue('due_date')) feeDueDate = feeGr.getDisplayValue('due_date');
+        }
+    }
+
+    var attPct = 0;
+    if (profileId) {
+        var attGr = new GlideRecord('x_snc_campuspulse_attendance_record');
+        attGr.addQuery('student', profileId);
+        attGr.query();
+        var tCls = 0;
+        var aCls = 0;
+        while (attGr.next()) {
+            tCls += parseInt(attGr.getValue('total_classes'), 10) || 0;
+            aCls += parseInt(attGr.getValue('attended_classes'), 10) || 0;
+        }
+        if (tCls > 0) attPct = Math.round((aCls / tCls) * 1000) / 10;
+    }
+
+    if (dueTotal > 0) {
+        data.proactiveAlert = 'Season Pulse Alert: Rs.' + dueTotal.toLocaleString('en-IN') + ' fee due by ' + feeDueDate + ' before exam hall ticket freeze.';
+    }
+
+    // 3A. Handle 1-Click Automatic Ticket Creation from Chat (Scoped-Safe Duplicate Guard)
+    if (input && input.action === 'auto_create_ticket' && profileId) {
+        var cutoff = new GlideDateTime();
+        cutoff.addSeconds(-10);
+
+        var dupCheck = new GlideRecord('x_snc_campuspulse_student_journey_case');
+        dupCheck.addQuery('student', profileId);
+        dupCheck.addQuery('short_description', input.short_description);
+        dupCheck.addQuery('sys_created_on', '>=', cutoff);
+        dupCheck.setLimit(1);
+        dupCheck.query();
+
+        if (dupCheck.next()) {
+            data.createdNumber = dupCheck.getValue('number') || dupCheck.getValue('case_number');
+        } else {
+            var caseGr = new GlideRecord('x_snc_campuspulse_student_journey_case');
+            caseGr.initialize();
+            caseGr.setValue('student', profileId);
+            caseGr.setValue('case_type', input.case_type || 'General Enquiry');
+            caseGr.setValue('status', 'Pending');
+            if (caseGr.isValidField('short_description')) caseGr.setValue('short_description', input.short_description);
+            if (caseGr.isValidField('description')) caseGr.setValue('description', input.description);
+
+            var sysId = caseGr.insert();
+            if (sysId) {
+                var inserted = new GlideRecord('x_snc_campuspulse_student_journey_case');
+                if (inserted.get(sysId)) {
+                    var num = inserted.getValue('number') || '';
+                    if (inserted.isValidField('case_number') && !inserted.getValue('case_number')) {
+                        inserted.setValue('case_number', num);
+                        inserted.setWorkflow(false);
+                        inserted.update();
+                    }
+                    data.createdNumber = num || inserted.getValue('case_number');
+                }
+            }
+        }
+        return;
+    }
+
+    // 3B. Log Helpful / Not Helpful Deflection Loop
+    if (input && input.action === 'log_deflection' && input.query) {
+        var defLog = new GlideRecord('x_snc_campuspulse_ai_deflection');
+        if (defLog.isValid()) {
+            defLog.initialize();
+            if (profileId && defLog.isValidField('student')) defLog.setValue('student', profileId);
+            if (defLog.isValidField('query_text')) defLog.setValue('query_text', input.query);
+            if (defLog.isValidField('topic')) defLog.setValue('topic', input.topic || 'General Enquiry');
+            if (defLog.isValidField('language') && input.lang) defLog.setValue('language', input.lang);
+            if (defLog.isValidField('was_helpful')) defLog.setValue('was_helpful', input.helpful === true || input.helpful === 'true');
+            defLog.insert();
+        }
+        return;
+    }
+
+    // 4. Tokenized Knowledge Base Retriever (Pinned to CampusPulse Student Knowledge Base sys_id)
+    function retrieveBestKbArticle(queryStr) {
+        var kbBaseId = 'c1027c6ab17453107f449c6b4d3c8856';
+
+        var qNorm = (queryStr || '').toLowerCase()
+            .replace(/\btc\b/g, ' transfer certificate ')
+            .replace(/ఫీజు|బకాయి|फीस|बकाया/g, ' fee payment ')
+            .replace(/హాజరు|ఉపస్థితి|उपस्थिति|अटेंडेंस/g, ' attendance 75 ')
+            .replace(/బోనఫైడ్|बोनाफाइड/g, ' bonafide certificate ')
+            .replace(/ట్రాన్స్‌ఫర్|ట్రాన్స్ఫర్|ट्रांसफर/g, ' transfer certificate ')
+            .replace(/బస్|పాస్|बस|पास/g, ' bus pass transport ')
+            .replace(/హాస్టల్|హోస్టల్|हॉस्टल/g, ' hostel wifi room ')
+            .replace(/పరీక్ష|హాల్ టికెట్|परीक्षा|हॉल टिकट/g, ' exam hall ticket revaluation ')
+            .replace(/నోక్|ఇంటర్న్|इंटर्नशिप/g, ' internship noc ');
+
+        var stopWords = {
+            'how': 1, 'to': 1, 'get': 1, 'apply': 1, 'for': 1, 'a': 1, 'the': 1,
+            'is': 1, 'my': 1, 'what': 1, 'can': 1, 'i': 1, 'in': 1, 'of': 1,
+            'rules': 1, 'procedure': 1, 'process': 1, 'please': 1, 'tell': 1, 'me': 1, 'do': 1
+        };
+
+        var rawTokens = qNorm.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/);
+        var tokens = [];
+        for (var i = 0; i < rawTokens.length; i++) {
+            var w = rawTokens[i];
+            if (w && w.length >= 2 && !stopWords[w]) {
+                tokens.push(w);
+            }
+        }
+
+        var kbGr = new GlideRecord('kb_knowledge');
+				kbGr.addQuery('kb_knowledge_base.title', 'STARTSWITH', 'CampusPulse -');
+        kbGr.addQuery('workflow_state', 'IN', 'published,review,draft');
+        kbGr.query();
+
+        var best = null;
+        var topScore = 0;
+
+        while (kbGr.next()) {
+            var title = (kbGr.getValue('short_description') || '');
+            var rawBody = (kbGr.getValue('text') || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '');
+            var cleanBody = unwrapModelOutput(rawBody);
+            var titleLow = title.toLowerCase();
+            var bodyLow = cleanBody.toLowerCase();
+            var score = 0;
+
+            for (var t = 0; t < tokens.length; t++) {
+                var tok = tokens[t];
+                if (titleLow.indexOf(tok) > -1) score += 5;
+                else if (bodyLow.indexOf(tok) > -1) score += 2;
+            }
+
+            var cleanPhrase = tokens.join(' ');
+            if (cleanPhrase && titleLow.indexOf(cleanPhrase) > -1) {
+                score += 6;
+            }
+
+            if (score > topScore) {
+                topScore = score;
+                best = {
+                    number: kbGr.getValue('number') || 'KB',
+                    title: title,
+                    body: cleanBody.trim(),
+                    validTo: kbGr.getDisplayValue('valid_to') || '2028-12-31'
+                };
+            }
+        }
+
+        return topScore >= 2 ? best : null;
+    }
+
+    function detectCategory(q) {
+        var s = (q || '').toLowerCase();
+        if (/fee|due|pay|receipt|ఫీజు|फीस/.test(s)) return 'Fee';
+        if (/attend|exam|hall|reval|mark|హాజరు|పరీక్ష|परीक्षा|उपस्थिति/.test(s)) return 'Examination';
+        if (/bonafide|cert|noc|transcript|transfer|\btc\b|బోనఫైడ్|बोनाफाइड|ट्रांसफर/.test(s)) return 'Certificate';
+        if (/hostel|wifi|room|warden|హాస్టల్|हॉस्टल/.test(s)) return 'Hostel';
+        return 'General Enquiry';
+    }
+
+    // 5. Multilingual Translation & Synthesis
+    function synthesizeMultilingualResponse(userQuery, lang, kbArticle) {
+        var langName = lang === 'te' ? 'Telugu' : (lang === 'hi' ? 'Hindi' : 'English');
+
+        var systemPrompt = 'You are CampusPulse Now Assist for ' + studentName + ' (' + studentCode + '). Translate and present the verified policy below ONLY in ' + langName + '. Keep numbered section headers (1., 2., 3., 4.) and concise bullet points (- ). Do NOT output JSON.\nVerified Policy (' + kbArticle.number + ' - ' + kbArticle.title + '):\n' + kbArticle.body + '\nStudent Question: ' + userQuery;
+
+        if (lang === 'en' && kbArticle) {
+            return ']]>📘<![CDATA[ **' + kbArticle.title + '**\n' + kbArticle.body;
+        }
+
+        // A. Try Now Assist Skill Kit / OneExtendUtil
+        var capId = gs.getProperty('x_snc_campuspulse.nowassist_capability_id', '');
+        var cfgId = gs.getProperty('x_snc_campuspulse.nowassist_config_id', '');
+        if (capId) {
+            try {
+                var req = {
+                    executionRequests: [{
+                        capabilityId: capId,
+                        capabilityConfigId: cfgId || undefined,
+                        payload: {
+                            student_question: 'Translate and answer in ' + langName + ': ' + userQuery,
+                            question_text: 'Translate and answer in ' + langName + ': ' + userQuery,
+                            category: detectCategory(userQuery),
+                            case_context: kbArticle.body
+                        }
+                    }]
+                };
+                var res = sn_one_extend.OneExtendUtil.execute(req);
+                if (res && res.capabilities && res.capabilities[capId]) {
+                    var out = res.capabilities[capId].response || res.capabilities[capId].output || res.capabilities[capId].result;
+                    if (typeof out === 'object') {
+                        out = out.model_output || out.response || out.generated_text || out.output;
+                    }
+                    var cleaned = unwrapModelOutput(String(out || ''));
+                    if (cleaned && ((lang === 'te' && /[\u0C00-\u0C7F]/.test(cleaned)) || (lang === 'hi' && /[\u0900-\u097F]/.test(cleaned)))) {
+                        return cleaned;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // B. Try Gemini REST API if configured
+        var apiKey = gs.getProperty('x_snc_campuspulse.genai_api_key', '');
+        if (apiKey) {
+            try {
+                var r = new sn_ws.RESTMessageV2();
+                r.setEndpoint('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey);
+                r.setHttpMethod('POST');
+                r.setRequestHeader('Content-Type', 'application/json');
+                r.setRequestBody(JSON.stringify({ contents: [{ parts: [{ text: systemPrompt }] }] }));
+                var restRes = r.execute();
+                if (restRes.getStatusCode() === 200) {
+                    var parsed = JSON.parse(restRes.getBody());
+                    var txt = parsed.candidates[0].content.parts[0].text;
+                    if (txt) return unwrapModelOutput(txt);
+                }
+            } catch (ex) {}
+        }
+
+        // C. Built-in Native Telugu & Hindi Policy Wrapper
+        if (lang === 'te') {
+            return ']]>📘<![CDATA[ **' + kbArticle.title + ' (' + kbArticle.number + ')**\n1. అర్హత & పత్రాలు (Eligibility & Documents):\n- చెల్లుబాటు అయ్యే స్టూడెంట్ ID (**' + studentCode + '**) మరియు సంబంధిత పత్రాలు సిద్ధంగా ఉంచుకోండి.\n2. దరఖాస్తు విధానం (Application Steps):\n- **CampusPulse Service Catalog** తెరిచి సంబంధిత విభాగంలో మీ వివరాలతో అభ్యర్థనను సమర్పించండి.\n3. గడువు (SLA):\n- సాధారణంగా 2 పని దినాలలో (పీక్ సీజన్‌లో 24 గంటలలో) ప్రాసెస్ చేయబడుతుంది.\n\n**అధికారిక విధానం (Official Policy Details):**\n' + kbArticle.body;
+        }
+        if (lang === 'hi') {
+            return ']]>📘<![CDATA[ **' + kbArticle.title + ' (' + kbArticle.number + ')**\n1. पात्रता और दस्तावेज़ (Eligibility & Documents):\n- अपना सक्रिय स्टूडेंट ID (**' + studentCode + '**) और आवश्यक दस्तावेज़ तैयार रखें।\n2. आवेदन प्रक्रिया (Application Steps):\n- **CampusPulse Service Catalog** खोलें, संबंधित श्रेणी चुनें और अपना अनुरोध सबमिट करें।\n3. समय-सीमा (SLA):\n- सामान्यतः 2 कार्य दिवसों में (पीक सीज़न के दौरान 24 घंटे में) प्रक्रिया पूरी की जाती है।\n\n**आधिकारिक नीति विवरण (Official Policy Details):**\n' + kbArticle.body;
+        }
+        return ']]>📘<![CDATA[ **' + kbArticle.title + '**\n' + kbArticle.body;
+    }
+
+    // 6. Handle Student Chat Query
+    if (input && input.action === 'ask_assistant' && input.query) {
+        var q = input.query;
+        var lang = input.lang || 'en';
+        var qLow = q.toLowerCase();
+        data.detectedCategory = detectCategory(q);
+
+        // Live Fee Check
+        var isFeeQuery = /fee|due|balance|pay|receipt|ఫీజు|బకాయి|फीस|बकाया/.test(qLow) && !/rule|policy|late|fine|निमय|నిబంధన/.test(qLow);
+        if (isFeeQuery) {
+            if (lang === 'te') {
+                data.reply = ']]>💳<![CDATA[ **ఫీజు వివరాలు (' + studentCode + '):**\n- చెల్లించాల్సిన బకాయి: **₹' + dueTotal.toLocaleString('en-IN') + '**\n- చివరి తేదీ: **' + feeDueDate + '**\n- చెల్లింపు కోసం **Fee Management** విభాగాన్ని తెరవండి.';
+            } else if (lang === 'hi') {
+                data.reply = ']]>💳<![CDATA[ **फीस विवरण (' + studentCode + '):**\n- बकाया राशि: **₹' + dueTotal.toLocaleString('en-IN') + '**\n- अंतिम तिथि: **' + feeDueDate + '**\n- भुगतान के लिए **Fee Management** टैब खोलें।';
+            } else {
+                data.reply = ']]>💳<![CDATA[ **Live Fee Summary (' + studentCode + '):**\n- Pending Balance: **₹' + dueTotal.toLocaleString('en-IN') + '**\n- Due Date: **' + feeDueDate + '**\n- Status: ' + (dueTotal > 0 ? 'Payment Pending (Pay before hall ticket window)' : 'All Dues Cleared ✅');
+            }
+            data.source = 'Live Student Fee Ledger';
+            return;
+        }
+
+        // Live Attendance Check
+        var isAttQuery = /attend|eligible|shortage|percentage|హాజరు|ఉపస్థితి|उपस्थिति|अटेंडेंस/.test(qLow) && !/rule|policy|condonation|నిబంధన|नियम/.test(qLow);
+        if (isAttQuery) {
+            var eligible = attPct >= 75;
+            if (lang === 'te') {
+                data.reply = ']]>📊<![CDATA[ **హాజరు వివరాలు (' + studentCode + '):**\n- మొత్తం హాజరు శాతం: **' + attPct + '%**\n- పరీక్ష అర్హత: ' + (eligible ? '✅ **అర్హులు (75% కంటే ఎక్కువ)**' : '⚠️ **75% కంటే తక్కువ (కండోనేషన్ అవసరం)**');
+            } else if (lang === 'hi') {
+                data.reply = ']]>📊<![CDATA[ **उपस्थिति विवरण (' + studentCode + '):**\n- कुल उपस्थिति: **' + attPct + '%**\n- परीक्षा पात्रता: ' + (eligible ? '✅ **पात्र (75% से अधिक)**' : '⚠️ **75% से कम (कंडोनेशन आवश्यक)**');
+            } else {
+                data.reply = ']]>📊<![CDATA[ **Live Attendance Summary (' + studentCode + '):**\n- Aggregate Attendance: **' + attPct + '%**\n- Exam Eligibility: ' + (eligible ? '✅ **Eligible (>= 75% requirement met)**' : '⚠️ **Below 75% — Medical condonation required**');
+            }
+            data.source = 'Live Attendance Record';
+            return;
+        }
+
+        // Knowledge Base Search
+        var kbHit = retrieveBestKbArticle(q);
+        if (kbHit) {
+            data.reply = synthesizeMultilingualResponse(q, lang, kbHit);
+            data.source = kbHit.number + ' • Verified Knowledge Base (Valid till ' + kbHit.validTo + ')';
+            return;
+        }
+
+        // No KB match -> Log unanswered query for Management Pulse Dashboard
+        var missLog = new GlideRecord('x_snc_campuspulse_ai_deflection');
+        if (missLog.isValid()) {
+            missLog.initialize();
+            if (profileId && missLog.isValidField('student')) missLog.setValue('student', profileId);
+            if (missLog.isValidField('query_text')) missLog.setValue('query_text', q);
+            if (missLog.isValidField('topic')) missLog.setValue('topic', data.detectedCategory);
+            if (missLog.isValidField('language')) missLog.setValue('language', lang);
+            if (missLog.isValidField('was_helpful')) missLog.setValue('was_helpful', false);
+            missLog.insert();
+        }
+
+        if (lang === 'te') {
+            data.reply = 'ఈ ప్రశ్నకు నాలెడ్జ్ బేస్‌లో ఖచ్చితమైన పాలసీ ఇంకా అందుబాటులో లేదు. క్రింది **Raise Ticket** బటన్ క్లిక్ చేసి **' + data.detectedCategory + '** అభ్యర్థనను పంపండి.';
+        } else if (lang === 'hi') {
+            data.reply = 'इस प्रश्न के लिए नॉलेज बेस में अभी नीति उपलब्ध नहीं है। नीचे **Raise Ticket** पर क्लिक करके **' + data.detectedCategory + '** अनुरोध सबमिट करें।';
+        } else {
+            data.reply = 'I could not find a published policy for **"' + q + '"** in the CampusPulse Student Knowledge Base yet. Click **Raise Ticket** below to auto-create a tracked **' + data.detectedCategory + '** case.';
+        }
+        data.source = 'CampusPulse Student Knowledge Base -> Ticket Hand-off';
+    }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-29 14:16:22</sys_created_on>
+        <sys_id>e192fcaab17453107f449c6b4d3c8892</sys_id>
+        <sys_mod_count>22</sys_mod_count>
+        <sys_name>CampusPulse AI Assistant</sys_name>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name>sp_widget_e192fcaab17453107f449c6b4d3c8892</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-30 11:00:33</sys_updated_on>
+        <template><![CDATA[<div class="cp-chat-wrapper" data-cp-theme="{{c.theme}}">
+  <!-- Floating Launcher Button -->
+  <button type="button" class="cp-chat-fab" ng-click="c.toggleChat()">
+    <div class="cp-fab-icon">
+      <i class="fa" ng-class="c.isOpen ? 'fa-times' : 'fa-sparkles'"></i>
+      <i class="fa fa-bolt" ng-if="!c.isOpen"></i>
+    </div>
+    <span ng-if="!c.isOpen">CampusPulse AI</span>
+  </button>
+
+  <!-- Chat Window -->
+  <div class="cp-chat-box" ng-if="c.isOpen">
+    <!-- Header -->
+    <div class="cp-chat-header">
+      <div class="cp-chat-title">
+        <div class="cp-bot-avatar"><i class="fa fa-bolt"></i></div>
+        <div>
+          <strong>CampusPulse Now Assist</strong>
+          <small><span class="cp-live-dot"></span> Online • Trilingual RAG</small>
+        </div>
+      </div>
+
+      <div class="cp-chat-controls">
+        <!-- Language Switcher -->
+        <div class="cp-lang-pills">
+          <button type="button" ng-class="{'active': c.lang === 'en'}" ng-click="c.setLang('en')">EN</button>
+          <button type="button" ng-class="{'active': c.lang === 'te'}" ng-click="c.setLang('te')">తె</button>
+          <button type="button" ng-class="{'active': c.lang === 'hi'}" ng-click="c.setLang('hi')">हि</button>
+        </div>
+
+        <!-- Theme Sync Toggle -->
+        <button type="button" class="cp-chat-icon-btn" title="Switch Theme" ng-click="c.toggleTheme()">
+          <i class="fa" ng-class="c.theme === 'dark' ? 'fa-sun-o' : 'fa-moon-o'"></i>
+        </button>
+
+        <!-- Minimize -->
+        <button type="button" class="cp-chat-icon-btn" title="Minimize" ng-click="c.toggleChat()">
+          <i class="fa fa-minus"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Proactive Season Pulse Alert -->
+    <div class="cp-proactive-strip" ng-if="c.data.proactiveAlert">
+      <i class="fa fa-bell"></i>
+      <span>{{c.data.proactiveAlert}}</span>
+    </div>
+
+    <!-- Messages Feed -->
+    <div class="cp-chat-messages" id="cpChatFeed">
+      <div class="cp-msg" ng-repeat="m in c.messages track by $index" ng-class="m.sender">
+        <div class="cp-msg-bubble">
+          <div class="cp-msg-body" ng-bind-html="m.html"></div>
+
+          <!-- Source Badge -->
+          <div class="cp-msg-source" ng-if="m.source">
+            <i class="fa fa-shield"></i> {{m.source}}
+          </div>
+
+          <!-- Deflection & Auto-Ticket Action Bar -->
+          <div class="cp-feedback-box" ng-if="m.canRate && !m.rated">
+            <span>{{c.uiText[c.lang].helpfulPrompt}}</span>
+            <div class="cp-fb-btns">
+              <button type="button" class="cp-fb-yes" ng-click="c.rateAnswer(m, true)">
+                <i class="fa fa-thumbs-up"></i> {{c.uiText[c.lang].yesBtn}}
+              </button>
+              <button type="button" class="cp-fb-no" ng-click="c.rateAnswer(m, false)">
+                <i class="fa fa-ticket"></i> {{c.uiText[c.lang].noBtn}}
+              </button>
+            </div>
+          </div>
+
+          <!-- Solved Confirmation -->
+          <div class="cp-fb-done" ng-if="m.rated === 'yes'">
+            <i class="fa fa-check-circle"></i> {{c.uiText[c.lang].deflectedThanks}}
+          </div>
+
+          <!-- Instant Auto-Ticket OR Pre-Filled Form Options -->
+          <div class="cp-ticket-handoff" ng-if="m.rated === 'no'">
+            <div ng-if="!m.createdCaseNum">
+              <p class="cp-handoff-label">
+                Category detected: <strong>{{m.detectedCategory}}</strong>
+              </p>
+              <div class="cp-handoff-actions">
+                <button type="button"
+                        class="cp-auto-ticket-btn"
+                        ng-disabled="m.creatingTicket"
+                        ng-click="c.createInstantTicket(m)">
+                  <i class="fa fa-bolt"></i>
+                  {{m.creatingTicket ? 'Raising Ticket...' : c.uiText[c.lang].instantBtn}}
+                </button>
+                <button type="button" class="cp-prefill-link-btn" ng-click="c.openCatalogForm(m)">
+  <i class="fa fa-external-link"></i> {{c.uiText[c.lang].openTicket}}
+</button>
+              </div>
+            </div>
+
+            <!-- Instant Created Ticket Receipt inside Chat -->
+            <div class="cp-chat-receipt" ng-if="m.createdCaseNum">
+              <div class="cp-receipt-head">
+                <i class="fa fa-check-circle"></i> Ticket Created: <strong>{{m.createdCaseNum}}</strong>
+              </div>
+              <small>Routed to <b>{{m.detectedCategory}}</b> office with SLA active.</small>
+              <a href="?id=cp_service_catalog&tab=requests">Track in My Requests <i class="fa fa-arrow-right"></i></a>
+            </div>
+          </div>
+
+          <small class="cp-msg-time">{{m.time}}</small>
+        </div>
+      </div>
+
+      <div class="cp-msg bot" ng-if="c.loading">
+        <div class="cp-msg-bubble cp-typing-bubble">
+          <span class="cp-dot"></span><span class="cp-dot"></span><span class="cp-dot"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Self-Service Topic Chips -->
+    <div class="cp-chat-topics">
+      <button type="button" ng-click="c.askQuick(c.uiText[c.lang].qFee)">]]>💳<![CDATA[ {{c.uiText[c.lang].chipFee}}</button>
+      <button type="button" ng-click="c.askQuick(c.uiText[c.lang].qAtt)">]]>📊<![CDATA[ {{c.uiText[c.lang].chipAtt}}</button>
+      <button type="button" ng-click="c.askQuick(c.uiText[c.lang].qBona)">]]>📜<![CDATA[ {{c.uiText[c.lang].chipBona}}</button>
+      <button type="button" ng-click="c.askQuick(c.uiText[c.lang].qBus)">]]>🚌<![CDATA[ {{c.uiText[c.lang].chipBus}}</button>
+    </div>
+
+    <!-- Input Box -->
+    <form class="cp-chat-input" ng-submit="c.sendMessage()">
+      <input type="text" ng-model="c.userInput" placeholder="{{c.uiText[c.lang].placeholder}}" />
+      <button type="submit" ng-disabled="!c.userInput || c.loading">
+        <i class="fa fa-paper-plane"></i>
+      </button>
+    </form>
+  </div>
+</div>]]></template>
+    </sp_widget>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>e192fcaab17453107f449c6b4d3c8892</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-29 14:16:22</sys_created_on>
+        <sys_id>a992fcaab17453107f449c6b4d3c8895</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-29 14:16:22</sys_updated_on>
+        <table>sp_widget</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

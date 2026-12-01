@@ -1,0 +1,1362 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope, $location, $timeout) {
+    var c = this;
+    c.submitting = false;
+    c.showSuccessModal = false;
+    c.lastSubmitted = {};
+    c.selectedService = null;
+    c.form = { shortDescription: '', description: '' };
+
+    function getUrlParam(name) {
+        var s = $location.search();
+        if (s && s[name]) return s[name];
+        var match = new RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+        return match ? decodeURIComponent(match[1].replace(/\+/g, ' ')) : '';
+    }
+
+    var urlTab = getUrlParam('tab') || 'catalog';
+    var validTabs = ['catalog', 'profile', 'academics', 'fees', 'hostel', 'requests'];
+    c.activeTab = validTabs.indexOf(urlTab) > -1 ? urlTab : 'catalog';
+
+    c.setTab = function(tabName) {
+        c.activeTab = tabName;
+        c.selectedService = null;
+        $location.search('tab', tabName);
+    };
+
+    c.getTabLabel = function() {
+        var labels = {
+            catalog: 'Service Catalog',
+            profile: 'My Profile',
+            academics: 'Academics',
+            fees: 'Fee Management',
+            hostel: 'Campus & Hostel',
+            requests: 'My Requests'
+        };
+        return labels[c.activeTab] || 'Service Catalog';
+    };
+
+    c.services = [
+        {
+            type: 'Certificate',
+            title: 'Bonafide & Official Certificates',
+            office: 'Academic Registrar Office',
+            desc: 'Request Bonafide, Conduct, Medium of Instruction, or Transfer certificates.',
+            placeholder: 'Bonafide certificate for education loan',
+            icon: 'fa-certificate',
+            bg: 'rgba(154, 120, 255, .16)',
+            color: '#c0a3ff'
+        },
+        {
+            type: 'Fee',
+            title: 'Fee Receipt & Scholarship Support',
+            office: 'Accounts & Finance Office',
+            desc: 'Download stamped fee receipts, verify due balances, or query scholarship credits.',
+            placeholder: 'Tuition fee receipt verification for Semester 5',
+            icon: 'fa-credit-card',
+            bg: 'rgba(60, 202, 151, .16)',
+            color: '#6ce0b9'
+        },
+        {
+            type: 'Examination',
+            title: 'Hall Tickets & Exam Queries',
+            office: 'Examination Branch',
+            desc: 'Resolve hall ticket download blocks, revaluation requests, or marks memo issues.',
+            placeholder: 'Unable to download end-semester hall ticket',
+            icon: 'fa-graduation-cap',
+            bg: 'rgba(82, 142, 255, .16)',
+            color: '#8bb7ff'
+        },
+        {
+            type: 'Hostel',
+            title: 'Hostel & Campus Accommodation',
+            office: 'Chief Warden Office',
+            desc: 'Raise room maintenance, Wi-Fi connectivity, mess card, or room allotment requests.',
+            placeholder: 'Wi-Fi router issue in Block B Room 304',
+            icon: 'fa-home',
+            bg: 'rgba(61, 194, 211, .16)',
+            color: '#7fe3ef'
+        },
+        {
+            type: 'Admission',
+            title: 'ID Card & Enrollment Updates',
+            office: 'Admissions Cell',
+            desc: 'Request duplicate student ID card, lateral entry document check, or profile updates.',
+            placeholder: 'Duplicate Student ID card request',
+            icon: 'fa-id-card-o',
+            bg: 'rgba(255, 164, 91, .16)',
+            color: '#ffc18e'
+        },
+        {
+            type: 'Complaint',
+            title: 'Campus Grievance & Feedback',
+            office: 'Student Welfare Committee',
+            desc: 'Report transport, cafeteria, lab equipment, or campus facility grievances.',
+            placeholder: 'Campus bus route timing issue',
+            icon: 'fa-exclamation-circle',
+            bg: 'rgba(244, 63, 94, .16)',
+            color: '#fda4af'
+        },
+        {
+            type: 'General Enquiry',
+            title: 'Internship NOC & General Support',
+            office: 'Department Helpdesk',
+            desc: 'Request summer internship NOC letters or general academic guidance.',
+            placeholder: 'NOC letter for summer internship',
+            icon: 'fa-life-ring',
+            bg: 'rgba(148, 163, 184, .16)',
+            color: '#cbd5e1'
+        }
+    ];
+
+    function scrollToForm() {
+        $timeout(function() {
+            var el = document.getElementById('cpRequestComposer');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 150);
+    }
+
+    // Read prefill from sessionStorage first, then URL params fallback
+    function applyPrefillFromChat() {
+        var targetType = '';
+        var targetSubj = '';
+
+        try {
+            var storedRaw = sessionStorage.getItem('cp_prefill_ticket');
+            if (storedRaw) {
+                var parsed = JSON.parse(storedRaw);
+                targetType = parsed.type || '';
+                targetSubj = parsed.subject || '';
+                sessionStorage.removeItem('cp_prefill_ticket');
+            }
+        } catch (e) {}
+
+        if (!targetType) {
+            targetType = getUrlParam('prefill_type') || getUrlParam('category');
+            targetSubj = getUrlParam('prefill_subject') || getUrlParam('subject');
+        }
+
+        if (targetType) {
+            c.activeTab = 'catalog';
+            var matched = c.services[c.services.length - 1];
+            for (var i = 0; i < c.services.length; i++) {
+                if (c.services[i].type.toLowerCase() === targetType.toLowerCase()) {
+                    matched = c.services[i];
+                    break;
+                }
+            }
+            c.selectedService = matched;
+            c.form = {
+                shortDescription: targetSubj,
+                description: 'Escalated from CampusPulse Now Assist: ' + targetSubj
+            };
+            scrollToForm();
+        }
+    }
+
+    applyPrefillFromChat();
+
+    c.isCampusService = function(srv) {
+        return srv.type === 'Hostel' || srv.type === 'Complaint';
+    };
+
+    // Theme handling synced with Student Dashboard & Chatbot
+    var CP_THEME_KEY = 'campuspulse_theme';
+    function applyTheme(t) {
+        $scope.cpTheme = t === 'light' ? 'light' : 'dark';
+        var el = document.querySelector('.cp-dashboard');
+        if (el) el.setAttribute('data-cp-theme', $scope.cpTheme);
+        var chatEl = document.querySelector('.cp-chat-wrapper');
+        if (chatEl) chatEl.setAttribute('data-cp-theme', $scope.cpTheme);
+        try { localStorage.setItem(CP_THEME_KEY, $scope.cpTheme); } catch (e) {}
+    }
+    var saved = 'dark';
+    try { saved = localStorage.getItem(CP_THEME_KEY) || 'dark'; } catch (e) {}
+    applyTheme(saved);
+
+    $scope.toggleCampusPulseTheme = function() {
+        applyTheme($scope.cpTheme === 'dark' ? 'light' : 'dark');
+    };
+
+    c.selectService = function(srv) {
+        c.selectedService = srv;
+        c.showSuccessModal = false;
+        c.form = { shortDescription: '', description: '' };
+        scrollToForm();
+    };
+
+    c.quickRaise = function(caseType, defaultSubject) {
+        var found = c.services[0];
+        for (var i = 0; i < c.services.length; i++) {
+            if (c.services[i].type === caseType) {
+                found = c.services[i];
+                break;
+            }
+        }
+        c.selectedService = found;
+        c.showSuccessModal = false;
+        c.form = { shortDescription: defaultSubject, description: '' };
+        scrollToForm();
+    };
+
+    c.closeSuccessModal = function() {
+        c.showSuccessModal = false;
+    };
+
+    c.goToMyRequests = function() {
+        c.showSuccessModal = false;
+        c.selectedService = null;
+        c.activeTab = 'requests';
+        // Reload cleanly onto the My Requests tab without re-sending any form input
+        window.location.href = '?id=cp_service_catalog&tab=requests';
+    };
+
+    c.submitRequest = function() {
+        if (c.submitting || !c.selectedService || !c.form.shortDescription) return;
+        c.submitting = true;
+
+        var chosenService = c.selectedService;
+        var summaryVal = c.form.shortDescription;
+        var descVal = c.form.description;
+        var uniqueToken = 'tok_' + Date.now() + '_' + Math.random();
+
+        c.selectedService = null;
+        c.form = { shortDescription: '', description: '' };
+
+        c.server.get({
+            action: 'create_case',
+            submission_token: uniqueToken,
+            case_type: chosenService.type,
+            short_description: summaryVal,
+            description: descVal
+        }).then(function(response) {
+            c.submitting = false;
+            if (response && response.data && response.data.createdNumber) {
+                c.data.allCases = response.data.allCases || c.data.allCases;
+                c.lastSubmitted = {
+                    number: response.data.createdNumber,
+                    type: chosenService.type,
+                    office: chosenService.office,
+                    summary: summaryVal,
+                    status: 'Pending'
+                };
+                c.showSuccessModal = true;
+            }
+        }, function() {
+            c.submitting = false;
+        });
+    };
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.cp-dashboard {
+  --cp-bg: #080e1d;
+  --cp-panel: #101a2e;
+  --cp-line: rgba(160, 183, 225, .12);
+  --cp-text: #f2f6ff;
+  --cp-muted: #91a0bc;
+  display: flex;
+  min-height: 100vh;
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+}
+
+.cp-dashboard[data-cp-theme="light"] {
+  --cp-bg: #f3f6fc;
+  --cp-panel: #ffffff;
+  --cp-line: #dfe6f1;
+  --cp-text: #18243b;
+  --cp-muted: #687791;
+}
+
+.cp-sidebar {
+  width: 248px;
+  min-width: 248px;
+  padding: 27px 17px 19px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #0d172b 0%, #0a1325 100%);
+  border-right: 1px solid var(--cp-line);
+}
+.cp-dashboard[data-cp-theme="light"] .cp-sidebar { background: #ffffff; }
+
+.cp-brand { display: flex; align-items: center; gap: 12px; padding: 0 7px 36px; }
+.cp-brand-logo {
+  width: 43px; height: 43px; border-radius: 14px;
+  background: linear-gradient(135deg, #4b8fff, #8559ee);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 900; color: #fff; position: relative;
+}
+.cp-brand-logo span { position: absolute; right: -5px; top: -7px; color: #b9d0ff; font-size: 13px; }
+.cp-brand-copy strong { display: block; font-size: 17px; font-weight: 800; color: var(--cp-text); }
+.cp-brand-copy small { display: block; color: var(--cp-muted); font-size: 8px; letter-spacing: 1.5px; margin-top: 3px; font-weight: 700; }
+
+.cp-side-caption { color: var(--cp-muted); font-size: 9px; letter-spacing: 1.7px; font-weight: 800; padding: 0 12px 13px; }
+.cp-nav { display: flex; flex-direction: column; gap: 5px; }
+
+.cp-nav-link {
+  color: var(--cp-muted) !important; text-decoration: none !important;
+  padding: 13px; display: flex; align-items: center; gap: 13px;
+  border-radius: 10px; font-size: 12px; font-weight: 600; transition: all .2s ease;
+}
+.cp-nav-link.active, .cp-nav-link:hover {
+  color: #fff !important;
+  background: linear-gradient(100deg, rgba(69, 113, 230, .28), rgba(111, 85, 220, .13));
+  box-shadow: inset 3px 0 #6e94ff;
+}
+.cp-dashboard[data-cp-theme="light"] .cp-nav-link.active { color: #3159b8 !important; background: #e9efff; }
+.cp-nav-link.active b { width: 5px; height: 5px; border-radius: 50%; background: #8fb1ff; margin-left: auto; }
+.cp-sidebar-spacer { flex: 1; }
+.cp-side-status { display: flex; align-items: center; gap: 7px; color: var(--cp-muted); font-size: 9px; padding: 0 6px; }
+.cp-status-pulse { width: 7px; height: 7px; background: #37d6a0; border-radius: 50%; }
+.cp-status-online { margin-left: auto; color: #56d8ac; font-size: 8px; font-weight: 800; }
+
+.cp-main { flex: 1; min-width: 0; padding: 0 37px 36px; max-width: 1600px; margin: 0 auto; }
+.cp-topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--cp-line); }
+.cp-breadcrumb { display: flex; align-items: center; gap: 10px; color: var(--cp-muted); font-size: 11px; }
+.cp-breadcrumb strong { color: var(--cp-text); }
+.cp-topbar-right { display: flex; align-items: center; gap: 18px; }
+
+.cp-dashboard-theme-toggle {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
+  border-radius: 30px; border: 1px solid var(--cp-line); background: var(--cp-panel);
+  color: var(--cp-text); font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.cp-user-profile { display: flex; align-items: center; gap: 10px; }
+.cp-avatar {
+  width: 37px; height: 37px; border-radius: 12px;
+  background: linear-gradient(135deg, #5c91ff, #8a62e9);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 15px; font-weight: 800;
+}
+.cp-user-copy strong { display: block; color: var(--cp-text); font-size: 11px; }
+.cp-user-copy small { display: block; color: var(--cp-muted); font-size: 9px; margin-top: 2px; }
+
+.cp-section-heading { display: flex; align-items: flex-end; justify-content: space-between; margin: 28px 0 20px; }
+.cp-kicker { display: block; color: #8299c2; font-size: 8px; font-weight: 850; letter-spacing: 1.8px; margin-bottom: 6px; }
+.cp-section-heading h2, .cp-panel-top h2 { color: var(--cp-text); font-size: 22px; font-weight: 800; margin: 0; }
+.cp-heading-period { color: #7c9dff; }
+.cp-section-heading p, .cp-panel-top p { color: var(--cp-muted); font-size: 11px; margin: 6px 0 0; }
+.cp-text-link { color: #648cff !important; font-size: 11px; font-weight: 700; text-decoration: none !important; }
+
+/* Catalog Cards */
+.cp-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.cp-cat-card {
+  background: var(--cp-panel);
+  border: 1px solid var(--cp-line);
+  border-radius: 15px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all .22s ease;
+  display: flex;
+  flex-direction: column;
+}
+.cp-cat-card:hover, .cp-cat-card.selected {
+  transform: translateY(-4px);
+  border-color: #648cff;
+  box-shadow: 0 12px 28px rgba(45, 85, 190, .18);
+}
+.cp-cat-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; margin-bottom: 14px;
+}
+.cp-cat-office { color: #8299c2; font-size: 8px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; }
+.cp-cat-card strong { color: var(--cp-text); font-size: 14px; font-weight: 750; margin: 5px 0 6px; }
+.cp-cat-card p { color: var(--cp-muted); font-size: 11px; line-height: 1.55; margin: 0 0 16px; flex: 1; }
+.cp-cat-cta { display: flex; align-items: center; justify-content: space-between; color: #648cff; font-size: 11px; font-weight: 750; padding-top: 10px; border-top: 1px solid var(--cp-line); }
+
+/* Submission Form */
+.cp-glass-panel {
+  background: var(--cp-panel);
+  border: 1px solid #648cff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .2);
+}
+.cp-panel-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+.cp-close-btn {
+  background: transparent; border: 1px solid var(--cp-line); color: var(--cp-muted);
+  width: 32px; height: 32px; border-radius: 9px; cursor: pointer;
+}
+.cp-form-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; }
+.cp-field label { display: block; color: var(--cp-muted); font-size: 10px; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .8px; }
+.cp-field input, .cp-field textarea {
+  width: 100%; padding: 11px 14px; border-radius: 10px;
+  border: 1px solid var(--cp-line); background: rgba(120, 150, 210, .06);
+  color: var(--cp-text); font-size: 12px; outline: none;
+}
+.cp-field input:focus, .cp-field textarea:focus { border-color: #648cff; }
+.cp-form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 18px; }
+
+.cp-btn-secondary {
+  padding: 11px 18px; border-radius: 10px; border: 1px solid var(--cp-line);
+  background: transparent; color: var(--cp-text); font-size: 11px; font-weight: 700; cursor: pointer;
+  transition: all .2s ease;
+}
+.cp-btn-secondary:hover { border-color: #648cff; color: #648cff; }
+
+.cp-btn-primary {
+  padding: 11px 20px; border-radius: 10px; border: none;
+  background: linear-gradient(135deg, #4b8fff, #8559ee);
+  color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+  box-shadow: 0 8px 20px rgba(75, 143, 255, .28);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.cp-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(75, 143, 255, .38); }
+
+.cp-btn-emerald {
+  padding: 11px 18px; border-radius: 10px;
+  background: linear-gradient(135deg, #2dd4bf, #10b981);
+  color: #052019 !important; font-size: 11px; font-weight: 800;
+  text-decoration: none !important; display: inline-flex; align-items: center; gap: 7px;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, .28);
+}
+
+/* ==========================================
+   SHOWSTOPPER HACKATHON CONFIRMATION MODAL
+   ========================================== */
+.cp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(5, 10, 22, 0.78);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: cpFadeIn .25s ease-out;
+}
+
+.cp-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  background: linear-gradient(160deg, #111c33 0%, #0b1326 100%);
+  border: 1px solid rgba(118, 158, 255, 0.35);
+  border-radius: 24px;
+  padding: 34px 30px 28px;
+  text-align: center;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .65), 0 0 40px rgba(88, 134, 255, .22);
+  overflow: hidden;
+  animation: cpModalPop .35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cp-dashboard[data-cp-theme="light"] .cp-modal-card {
+  background: linear-gradient(160deg, #ffffff 0%, #f4f7ff 100%);
+  border-color: rgba(75, 143, 255, 0.35);
+}
+
+.cp-modal-glow {
+  position: absolute;
+  top: -90px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  height: 180px;
+  background: radial-gradient(circle, rgba(55, 214, 160, 0.28) 0%, rgba(133, 89, 238, 0.12) 50%, transparent 75%);
+  pointer-events: none;
+}
+
+.cp-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--cp-line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cp-muted);
+  cursor: pointer;
+}
+
+.cp-success-ring {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: rgba(55, 214, 160, 0.14);
+  border: 1px solid rgba(55, 214, 160, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 30px rgba(55, 214, 160, 0.3);
+}
+
+.cp-success-core {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #37d6a0, #10b981);
+  color: #052019;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+}
+
+.cp-spark {
+  position: absolute;
+  color: #7c9dff;
+  font-size: 13px;
+  animation: cpFloatSpark 2.2s infinite ease-in-out;
+}
+.cp-spark.s1 { top: -4px; right: -8px; color: #37d6a0; }
+.cp-spark.s2 { bottom: 2px; left: -12px; color: #c0a3ff; animation-delay: .5s; }
+.cp-spark.s3 { top: 8px; left: -10px; font-size: 10px; animation-delay: 1s; }
+
+.cp-modal-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 30px;
+  background: rgba(55, 214, 160, 0.12);
+  border: 1px solid rgba(55, 214, 160, 0.3);
+  color: #37d6a0;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+
+.cp-modal-card h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 850;
+  color: var(--cp-text);
+}
+
+.cp-modal-sub {
+  margin: 8px auto 20px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--cp-muted);
+  max-width: 420px;
+}
+
+/* Digital Ticket Stub */
+.cp-ticket-stub {
+  background: rgba(120, 155, 230, 0.07);
+  border: 1px dashed rgba(124, 157, 255, 0.4);
+  border-radius: 16px;
+  padding: 18px 20px;
+  text-align: left;
+  margin-bottom: 22px;
+}
+
+.cp-stub-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cp-stub-top small {
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  color: var(--cp-muted);
+}
+
+.cp-case-code {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg, #6ea8ff, #37d6a0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-top: 2px;
+}
+
+.cp-stub-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 20px;
+  background: rgba(255, 189, 131, 0.15);
+  color: #ffbd83;
+  font-size: 10px;
+  font-weight: 800;
+}
+.cp-stub-status i { font-size: 7px; }
+
+.cp-stub-divider {
+  height: 1px;
+  background: var(--cp-line);
+  margin: 14px 0;
+}
+
+.cp-stub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.cp-stub-grid span, .cp-stub-summary span {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  color: var(--cp-muted);
+  margin-bottom: 3px;
+}
+
+.cp-stub-grid strong {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--cp-text);
+}
+
+.cp-stub-summary {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cp-line);
+}
+
+.cp-stub-summary p {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cp-text);
+}
+
+.cp-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@keyframes cpFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cpModalPop {
+  from { opacity: 0; transform: scale(0.9) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes cpFloatSpark {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.2); }
+}
+
+@media (max-width: 768px) {
+  .cp-sidebar { display: none; }
+  .cp-form-grid, .cp-stub-grid { grid-template-columns: 1fr; }
+}
+
+/* Sidebar Help &amp; Secure Pill */
+.cp-side-help {
+  border: 1px solid rgba(143, 169, 224, .14);
+  background: linear-gradient(145deg, rgba(57, 86, 150, .19), rgba(30, 44, 77, .25));
+  border-radius: 14px;
+  padding: 17px 14px;
+  margin-bottom: 21px;
+}
+.cp-help-orb {
+  width: 34px; height: 34px; border-radius: 11px;
+  background: rgba(105, 148, 255, .16); color: #9bb8ff;
+  display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
+}
+.cp-side-help strong { font-size: 12px; color: var(--cp-text); display: block; }
+.cp-side-help p { color: var(--cp-muted); font-size: 10px; line-height: 1.6; margin: 6px 0 10px; }
+.cp-side-help a { color: #9ab6ff !important; font-size: 10px; font-weight: 700; text-decoration: none !important; }
+
+.cp-secure-pill {
+  color: var(--cp-muted); font-size: 10px; padding: 8px 12px;
+  border: 1px solid var(--cp-line); border-radius: 30px; background: rgba(42, 66, 111, .15);
+}
+.cp-secure-pill i { color: #56d7a8; margin-right: 6px; }
+
+/* Profile Key-Value Grid */
+.cp-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.cp-detail-item {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(100, 140, 255, .06);
+  border: 1px solid var(--cp-line);
+}
+.cp-detail-item span {
+  display: block; font-size: 9px; font-weight: 800;
+  letter-spacing: 1.2px; text-transform: uppercase; color: var(--cp-muted); margin-bottom: 5px;
+}
+.cp-detail-item strong { color: var(--cp-text); font-size: 13px; font-weight: 700; }
+
+/* Tables */
+.cp-data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.cp-data-table th {
+  text-align: left; padding: 12px 14px; font-size: 9px; font-weight: 800;
+  letter-spacing: 1.2px; text-transform: uppercase; color: var(--cp-muted);
+  border-bottom: 1px solid var(--cp-line);
+}
+.cp-data-table td {
+  padding: 14px; border-bottom: 1px solid var(--cp-line); color: var(--cp-text);
+}
+.cp-data-table tr:last-child td { border-bottom: none; }
+
+.cp-pill {
+  display: inline-block; padding: 4px 10px; border-radius: 20px;
+  font-size: 10px; font-weight: 800;
+}
+.cp-pill-ok { background: rgba(55, 214, 160, .15); color: #37d6a0; }
+.cp-pill-warn { background: rgba(255, 189, 131, .15); color: #ffbd83; }</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>cp_service_catalog</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>CampusPulse Service Catalog</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    data.studentName = gs.getUserDisplayName() || 'Student';
+    data.studentId = '';
+    data.email = '';
+    data.phone = '';
+    data.program = '';
+    data.department = '';
+    data.academicYear = '';
+    data.semester = '';
+    data.enrollmentDate = '';
+    data.status = '';
+    data.profileSysId = '';
+
+    data.attendanceList = [];
+    data.feeList = [];
+    data.allCases = [];
+
+    // 1. Find logged-in student's profile
+    var profile = new GlideRecord('x_snc_campuspulse_student_profile');
+    profile.addQuery('user', gs.getUserID());
+    profile.setLimit(1);
+    profile.query();
+
+    if (!profile.next()) {
+        profile = new GlideRecord('x_snc_campuspulse_student_profile');
+        profile.orderBy('student_id');
+        profile.setLimit(1);
+        profile.query();
+        if (!profile.next()) return;
+    }
+
+    data.profileSysId = profile.getUniqueValue();
+    data.studentName = ((profile.getValue('first_name') || '') + ' ' + (profile.getValue('last_name') || '')).trim() || data.studentName;
+    data.studentId = profile.getValue('student_id') || '';
+    data.email = profile.getValue('email') || '';
+    data.phone = profile.getValue('phone') || '';
+    data.program = profile.getDisplayValue('program') || '';
+    data.department = profile.getDisplayValue('department') || '';
+    data.academicYear = profile.getDisplayValue('academic_year') || '';
+    data.semester = profile.getDisplayValue('semester') || '';
+    data.enrollmentDate = profile.getDisplayValue('enrollment_date') || '';
+    data.status = profile.getDisplayValue('status') || 'Active';
+
+    // 2. Handle new Journey Case submission (Scoped-Safe 10-Second Duplicate Lock)
+    if (input && input.action === 'create_case' && input.submission_token && data.profileSysId) {
+        var cutoff = new GlideDateTime();
+        cutoff.addSeconds(-10);
+
+        var dupCheck = new GlideRecord('x_snc_campuspulse_student_journey_case');
+        dupCheck.addQuery('student', data.profileSysId);
+        dupCheck.addQuery('short_description', input.short_description);
+        dupCheck.addQuery('sys_created_on', '>=', cutoff);
+        dupCheck.setLimit(1);
+        dupCheck.query();
+
+        if (dupCheck.next()) {
+            data.createdNumber = dupCheck.getValue('number') || dupCheck.getValue('case_number');
+        } else {
+            var caseGr = new GlideRecord('x_snc_campuspulse_student_journey_case');
+            caseGr.initialize();
+            caseGr.setValue('student', data.profileSysId);
+            caseGr.setValue('case_type', input.case_type);
+            caseGr.setValue('status', 'Pending');
+
+            if (caseGr.isValidField('short_description')) caseGr.setValue('short_description', input.short_description);
+            if (caseGr.isValidField('description')) caseGr.setValue('description', input.description);
+
+            var sysId = caseGr.insert();
+            if (sysId) {
+                var inserted = new GlideRecord('x_snc_campuspulse_student_journey_case');
+                if (inserted.get(sysId)) {
+                    var num = inserted.getValue('number') || '';
+                    if (inserted.isValidField('case_number') && !inserted.getValue('case_number')) {
+                        inserted.setValue('case_number', num);
+                        inserted.setWorkflow(false);
+                        inserted.update();
+                    }
+                    data.createdNumber = num || inserted.getValue('case_number');
+                }
+            }
+        }
+    }
+
+    // 3. Load Attendance Records
+    var attGr = new GlideRecord('x_snc_campuspulse_attendance_record');
+    attGr.addQuery('student', data.profileSysId);
+    attGr.orderBy('subject_code');
+    attGr.query();
+    while (attGr.next()) {
+        data.attendanceList.push({
+            code: attGr.getValue('subject_code') || '',
+            name: attGr.getValue('subject_name') || '',
+            attended: parseInt(attGr.getValue('attended_classes'), 10) || 0,
+            total: parseInt(attGr.getValue('total_classes'), 10) || 0,
+            pct: parseFloat(attGr.getValue('attendance_percentage')) || 0
+        });
+    }
+
+    // 4. Load Fee Records
+    var feeGr = new GlideRecord('x_snc_campuspulse_fee_record');
+    feeGr.addQuery('student', data.profileSysId);
+    feeGr.orderByDesc('sys_created_on');
+    feeGr.query();
+    while (feeGr.next()) {
+        data.feeList.push({
+            ref: feeGr.getValue('fee_reference') || '',
+            type: feeGr.getDisplayValue('fee_type') || '',
+            total: (parseFloat(feeGr.getValue('total_amount')) || 0).toLocaleString('en-IN'),
+            paid: (parseFloat(feeGr.getValue('paid_amount')) || 0).toLocaleString('en-IN'),
+            due: (parseFloat(feeGr.getValue('due_amount')) || 0).toLocaleString('en-IN'),
+            dueDate: feeGr.getDisplayValue('due_date') || '',
+            status: feeGr.getDisplayValue('payment_status') || ''
+        });
+    }
+
+    // 5. Load All Journey Cases for My Requests tab
+    var allCasesGr = new GlideRecord('x_snc_campuspulse_student_journey_case');
+    allCasesGr.addQuery('student', data.profileSysId);
+    allCasesGr.orderByDesc('sys_created_on');
+    allCasesGr.query();
+    while (allCasesGr.next()) {
+        var summaryText = allCasesGr.isValidField('short_description') ? allCasesGr.getValue('short_description') : '';
+        data.allCases.push({
+            number: allCasesGr.getValue('case_number') || allCasesGr.getValue('number') || 'Request',
+            type: allCasesGr.getDisplayValue('case_type') || '',
+            summary: summaryText || allCasesGr.getDisplayValue('case_type'),
+            created: allCasesGr.getDisplayValue('sys_created_on') || '',
+            status: allCasesGr.getDisplayValue('status') || 'Pending'
+        });
+    }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 14:19:31</sys_created_on>
+        <sys_id>cab9a34ae03813107f441096a6768228</sys_id>
+        <sys_mod_count>12</sys_mod_count>
+        <sys_name>CampusPulse Service Catalog</sys_name>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name>sp_widget_cab9a34ae03813107f441096a6768228</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-30 07:44:58</sys_updated_on>
+        <template><![CDATA[<div class="cp-dashboard">
+
+  <!-- SIDEBAR -->
+  <aside class="cp-sidebar">
+    <div class="cp-brand">
+      <div class="cp-brand-logo">CP<span>✦</span></div>
+      <div class="cp-brand-copy">
+        <strong>CampusPulse</strong>
+        <small>STUDENT EXPERIENCE</small>
+      </div>
+    </div>
+
+    <div class="cp-side-caption">YOUR WORKSPACE</div>
+
+    <nav class="cp-nav">
+      <a class="cp-nav-link" href="?id=cp_student_dashboard">
+        <i class="fa fa-th-large"></i><span>Overview</span>
+      </a>
+      <a class="cp-nav-link" href="javascript:void(0)"
+         ng-class="{'active': c.activeTab === 'catalog'}"
+         ng-click="c.setTab('catalog')">
+        <i class="fa fa-compass"></i><span>Service Catalog</span>
+        <b ng-if="c.activeTab === 'catalog'"></b>
+      </a>
+      <a class="cp-nav-link" href="javascript:void(0)"
+         ng-class="{'active': c.activeTab === 'profile'}"
+         ng-click="c.setTab('profile')">
+        <i class="fa fa-user-circle"></i><span>My Profile</span>
+        <b ng-if="c.activeTab === 'profile'"></b>
+      </a>
+      <a class="cp-nav-link" href="javascript:void(0)"
+         ng-class="{'active': c.activeTab === 'academics'}"
+         ng-click="c.setTab('academics')">
+        <i class="fa fa-graduation-cap"></i><span>Academics</span>
+        <b ng-if="c.activeTab === 'academics'"></b>
+      </a>
+      <a class="cp-nav-link" href="javascript:void(0)"
+         ng-class="{'active': c.activeTab === 'fees'}"
+         ng-click="c.setTab('fees')">
+        <i class="fa fa-credit-card"></i><span>Fee Management</span>
+        <b ng-if="c.activeTab === 'fees'"></b>
+      </a>
+      <a class="cp-nav-link" href="javascript:void(0)"
+         ng-class="{'active': c.activeTab === 'hostel'}"
+         ng-click="c.setTab('hostel')">
+        <i class="fa fa-home"></i><span>Campus &amp; Hostel</span>
+        <b ng-if="c.activeTab === 'hostel'"></b>
+      </a>
+      <a class="cp-nav-link" href="javascript:void(0)"
+         ng-class="{'active': c.activeTab === 'requests'}"
+         ng-click="c.setTab('requests')">
+        <i class="fa fa-folder-open"></i><span>My Requests</span>
+        <b ng-if="c.activeTab === 'requests'"></b>
+      </a>
+    </nav>
+
+    <div class="cp-sidebar-spacer"></div>
+
+    <div class="cp-side-help">
+      <div class="cp-help-orb"><i class="fa fa-headphones"></i></div>
+      <strong>Need a hand?</strong>
+      <p>Your campus support team is here whenever you need us.</p>
+      <a href="javascript:void(0)" ng-click="c.setTab('catalog')">Explore support <i class="fa fa-arrow-right"></i></a>
+    </div>
+
+    <div class="cp-side-status">
+      <span class="cp-status-pulse"></span>
+      <span>CampusPulse services</span>
+      <span class="cp-status-online">ONLINE</span>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="cp-main">
+
+    <!-- TOPBAR -->
+    <header class="cp-topbar">
+      <div class="cp-topbar-left">
+        <div class="cp-breadcrumb">
+          <a href="?id=cp_student_dashboard" style="color:inherit;text-decoration:none;">Workspace</a>
+          <i class="fa fa-angle-right"></i>
+          <strong>{{c.getTabLabel()}}</strong>
+        </div>
+      </div>
+
+      <div class="cp-topbar-right">
+        <div class="cp-secure-pill">
+          <i class="fa fa-shield"></i>
+          <span>Secure student workspace</span>
+        </div>
+
+        <button class="cp-dashboard-theme-toggle" type="button" ng-click="toggleCampusPulseTheme()">
+          <i class="fa" ng-class="cpTheme === 'dark' ? 'fa-sun-o' : 'fa-moon-o'"></i>
+          <span>{{cpTheme === 'dark' ? 'Light Mode' : 'Dark Mode'}}</span>
+        </button>
+
+        <div class="cp-user-profile">
+          <div class="cp-avatar">{{(c.data.studentName || 'S').charAt(0).toUpperCase()}}</div>
+          <div class="cp-user-copy">
+            <strong>{{c.data.studentName || 'Student'}}</strong>
+            <small>{{c.data.studentId || 'Student account'}}</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==========================================
+         TAB 1: SERVICE CATALOG (Default)
+         ========================================== -->
+    <div ng-if="c.activeTab === 'catalog'">
+      <div class="cp-section-heading">
+        <div>
+          <span class="cp-kicker">ONE FRONT DOOR</span>
+          <h2>Student Service Catalog<span class="cp-heading-period">.</span></h2>
+          <p>Select any campus service below to open a dedicated Journey Request form.</p>
+        </div>
+        <a class="cp-text-link" href="?id=cp_student_dashboard">
+          <i class="fa fa-arrow-left"></i> Back to Overview
+        </a>
+      </div>
+
+      <section class="cp-catalog-grid">
+        <div class="cp-cat-card"
+             ng-repeat="srv in c.services"
+             ng-class="{'selected': c.selectedService.type === srv.type}"
+             ng-click="c.selectService(srv)">
+          <div class="cp-cat-icon" ng-style="{'background': srv.bg, 'color': srv.color}">
+            <i class="fa" ng-class="srv.icon"></i>
+          </div>
+          <span class="cp-cat-office">{{srv.office}}</span>
+          <strong>{{srv.title}}</strong>
+          <p>{{srv.desc}}</p>
+          <div class="cp-cat-cta">
+            <span>Raise Request</span>
+            <i class="fa fa-arrow-right"></i>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==========================================
+         TAB 2: MY PROFILE
+         ========================================== -->
+    <div ng-if="c.activeTab === 'profile'">
+      <div class="cp-section-heading">
+        <div>
+          <span class="cp-kicker">VERIFIED UNIVERSITY RECORD</span>
+          <h2>My Student Profile<span class="cp-heading-period">.</span></h2>
+          <p>Official academic and contact records synced from ServiceNow.</p>
+        </div>
+        <button type="button" class="cp-btn-primary" ng-click="c.quickRaise('Admission', 'Profile Correction Request')">
+          <i class="fa fa-edit"></i> Request Profile Update
+        </button>
+      </div>
+
+      <div class="cp-glass-panel">
+        <div class="cp-detail-grid">
+          <div class="cp-detail-item"><span>Student ID</span><strong>{{c.data.studentId}}</strong></div>
+          <div class="cp-detail-item"><span>Full Name</span><strong>{{c.data.studentName}}</strong></div>
+          <div class="cp-detail-item"><span>Email Address</span><strong>{{c.data.email || 'Not available'}}</strong></div>
+          <div class="cp-detail-item"><span>Phone Number</span><strong>{{c.data.phone || 'Not available'}}</strong></div>
+          <div class="cp-detail-item"><span>Programme</span><strong>{{c.data.program}}</strong></div>
+          <div class="cp-detail-item"><span>Department</span><strong>{{c.data.department}}</strong></div>
+          <div class="cp-detail-item"><span>Academic Year</span><strong>{{c.data.academicYear}}</strong></div>
+          <div class="cp-detail-item"><span>Current Semester</span><strong>{{c.data.semester}}</strong></div>
+          <div class="cp-detail-item"><span>Enrollment Date</span><strong>{{c.data.enrollmentDate || 'Not available'}}</strong></div>
+          <div class="cp-detail-item"><span>Account Status</span><strong>{{c.data.status || 'Active'}}</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         TAB 3: ACADEMICS & ATTENDANCE
+         ========================================== -->
+    <div ng-if="c.activeTab === 'academics'">
+      <div class="cp-section-heading">
+        <div>
+          <span class="cp-kicker">COURSES &amp; ATTENDANCE</span>
+          <h2>Academics<span class="cp-heading-period">.</span></h2>
+          <p>Subject-wise attendance records and examination services for {{c.data.semester}}.</p>
+        </div>
+        <button type="button" class="cp-btn-primary" ng-click="c.quickRaise('Examination', 'Examination / Hall Ticket Support')">
+          <i class="fa fa-graduation-cap"></i> Raise Exam Query
+        </button>
+      </div>
+
+      <div class="cp-glass-panel">
+        <table class="cp-data-table" ng-if="c.data.attendanceList.length > 0">
+          <thead>
+            <tr>
+              <th>Subject Code</th>
+              <th>Subject Name</th>
+              <th>Classes Attended</th>
+              <th>Total Classes</th>
+              <th>Attendance %</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="sub in c.data.attendanceList">
+              <td><strong>{{sub.code}}</strong></td>
+              <td>{{sub.name}}</td>
+              <td>{{sub.attended}}</td>
+              <td>{{sub.total}}</td>
+              <td>
+                <span class="cp-pill" ng-class="sub.pct >= 75 ? 'cp-pill-ok' : 'cp-pill-warn'">
+                  {{sub.pct}}%
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p ng-if="c.data.attendanceList.length === 0" style="color:var(--cp-muted);font-size:12px;">No attendance records found.</p>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         TAB 4: FEE MANAGEMENT
+         ========================================== -->
+    <div ng-if="c.activeTab === 'fees'">
+      <div class="cp-section-heading">
+        <div>
+          <span class="cp-kicker">FINANCE &amp; RECEIPTS</span>
+          <h2>Fee Management<span class="cp-heading-period">.</span></h2>
+          <p>View fee statements, payment statuses, and raise fee or scholarship requests.</p>
+        </div>
+        <button type="button" class="cp-btn-primary" ng-click="c.quickRaise('Fee', 'Fee Receipt / Scholarship Query')">
+          <i class="fa fa-credit-card"></i> Raise Fee Request
+        </button>
+      </div>
+
+      <div class="cp-glass-panel">
+        <table class="cp-data-table" ng-if="c.data.feeList.length > 0">
+          <thead>
+            <tr>
+              <th>Fee Reference</th>
+              <th>Fee Type</th>
+              <th>Total Amount</th>
+              <th>Paid Amount</th>
+              <th>Due Amount</th>
+              <th>Due Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="fee in c.data.feeList">
+              <td><strong>{{fee.ref}}</strong></td>
+              <td>{{fee.type}}</td>
+              <td>₹{{fee.total}}</td>
+              <td>₹{{fee.paid}}</td>
+              <td>₹{{fee.due}}</td>
+              <td>{{fee.dueDate}}</td>
+              <td>
+                <span class="cp-pill" ng-class="fee.status === 'Paid' ? 'cp-pill-ok' : 'cp-pill-warn'">
+                  {{fee.status}}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p ng-if="c.data.feeList.length === 0" style="color:var(--cp-muted);font-size:12px;">No fee records found.</p>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         TAB 5: CAMPUS & HOSTEL
+         ========================================== -->
+    <div ng-if="c.activeTab === 'hostel'">
+      <div class="cp-section-heading">
+        <div>
+          <span class="cp-kicker">RESIDENTIAL &amp; FACILITY SUPPORT</span>
+          <h2>Campus &amp; Hostel<span class="cp-heading-period">.</span></h2>
+          <p>Raise accommodation, Wi-Fi, room maintenance, or campus facility requests.</p>
+        </div>
+      </div>
+
+      <section class="cp-catalog-grid">
+        <div class="cp-cat-card"
+             ng-repeat="srv in c.services | filter:c.isCampusService"
+             ng-click="c.selectService(srv)">
+          <div class="cp-cat-icon" ng-style="{'background': srv.bg, 'color': srv.color}">
+            <i class="fa" ng-class="srv.icon"></i>
+          </div>
+          <span class="cp-cat-office">{{srv.office}}</span>
+          <strong>{{srv.title}}</strong>
+          <p>{{srv.desc}}</p>
+          <div class="cp-cat-cta">
+            <span>Raise Request</span>
+            <i class="fa fa-arrow-right"></i>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==========================================
+         TAB 6: MY REQUESTS (ALL JOURNEY CASES)
+         ========================================== -->
+    <div ng-if="c.activeTab === 'requests'">
+      <div class="cp-section-heading">
+        <div>
+          <span class="cp-kicker">STUDENT JOURNEY TRACKER</span>
+          <h2>My Requests<span class="cp-heading-period">.</span></h2>
+          <p>Complete history of all service requests raised under {{c.data.studentId}}.</p>
+        </div>
+        <button type="button" class="cp-btn-primary" ng-click="c.setTab('catalog')">
+          <i class="fa fa-plus"></i> New Service Request
+        </button>
+      </div>
+
+      <div class="cp-glass-panel">
+        <table class="cp-data-table" ng-if="c.data.allCases.length > 0">
+          <thead>
+            <tr>
+              <th>Case Number</th>
+              <th>Category</th>
+              <th>Summary</th>
+              <th>Created On</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="item in c.data.allCases">
+              <td><strong>{{item.number}}</strong></td>
+              <td>{{item.type}}</td>
+              <td>{{item.summary || 'Student service request'}}</td>
+              <td>{{item.created}}</td>
+              <td>
+                <span class="cp-pill"
+                      ng-class="{'cp-pill-ok': item.status === 'Completed', 'cp-pill-warn': item.status !== 'Completed'}">
+                  {{item.status}}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p ng-if="c.data.allCases.length === 0" style="color:var(--cp-muted);font-size:12px;">No requests submitted yet.</p>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         DEDICATED REQUEST SUBMISSION PANEL
+         ========================================== -->
+    <section id="cpRequestComposer" class="cp-glass-panel cp-request-form-panel" ng-if="c.selectedService" style="margin-top:22px;">
+      <div class="cp-panel-top">
+        <div>
+          <span class="cp-kicker">NEW JOURNEY CASE • {{c.selectedService.office}}</span>
+          <h2>{{c.selectedService.title}}<span class="cp-heading-period">.</span></h2>
+          <p>Submitting as <strong>{{c.data.studentName}}</strong> ({{c.data.studentId}} • {{c.data.department}})</p>
+        </div>
+        <button type="button" class="cp-close-btn" ng-click="c.selectedService = null">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+
+      <form ng-submit="c.submitRequest()">
+        <div class="cp-form-grid">
+          <div class="cp-field">
+            <label>Case Category &amp; Routed Office</label>
+            <input type="text" value="{{c.selectedService.type}} → {{c.selectedService.office}}" readonly />
+          </div>
+
+          <div class="cp-field">
+            <label>Subject / Request Summary *</label>
+            <input type="text"
+                   ng-model="c.form.shortDescription"
+                   placeholder="e.g., {{c.selectedService.placeholder}}"
+                   required />
+          </div>
+        </div>
+
+        <div class="cp-field" style="margin-top:14px;">
+          <label>Detailed Description *</label>
+          <textarea rows="4"
+                    ng-model="c.form.description"
+                    placeholder="Provide semester, fee reference, room number, or specific details..."
+                    required></textarea>
+        </div>
+
+        <div class="cp-form-actions">
+          <button type="button" class="cp-btn-secondary" ng-click="c.selectedService = null">Cancel</button>
+          <button type="submit" class="cp-btn-primary" ng-disabled="c.submitting">
+            <i class="fa fa-paper-plane"></i>
+            {{c.submitting ? 'Orchestrating Journey Case...' : 'Submit Journey Request'}}
+          </button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- ==========================================
+       SHOWSTOPPER CONFIRMATION MODAL POPUP
+       ========================================== -->
+  <div class="cp-modal-backdrop" ng-if="c.showSuccessModal" ng-click="c.closeSuccessModal()">
+    <div class="cp-modal-card" ng-click="$event.stopPropagation()">
+      <div class="cp-modal-glow"></div>
+
+      <button type="button" class="cp-modal-close" ng-click="c.closeSuccessModal()">
+        <i class="fa fa-times"></i>
+      </button>
+
+      <!-- Animated Success Emblem -->
+      <div class="cp-success-ring">
+        <div class="cp-success-core">
+          <i class="fa fa-check"></i>
+        </div>
+        <span class="cp-spark s1">✦</span>
+        <span class="cp-spark s2">✦</span>
+        <span class="cp-spark s3">✦</span>
+      </div>
+
+      <span class="cp-modal-badge">⚡ JOURNEY ORCHESTRATED &amp; ROUTED</span>
+      <h2>Request Logged Successfully<span class="cp-heading-period">.</span></h2>
+      <p class="cp-modal-sub">
+        Your request has been verified, assigned an automated SLA timer, and dispatched to the concerned campus office.
+      </p>
+
+      <!-- Official Digital Ticket Stub -->
+      <div class="cp-ticket-stub">
+        <div class="cp-stub-top">
+          <div>
+            <small>OFFICIAL JOURNEY CASE ID</small>
+            <div class="cp-case-code">{{c.lastSubmitted.number}}</div>
+          </div>
+          <span class="cp-stub-status">
+            <i class="fa fa-circle"></i> {{c.lastSubmitted.status}}
+          </span>
+        </div>
+
+        <div class="cp-stub-divider"></div>
+
+        <div class="cp-stub-grid">
+          <div>
+            <span>CATEGORY</span>
+            <strong>{{c.lastSubmitted.type}}</strong>
+          </div>
+          <div>
+            <span>ROUTED OFFICE</span>
+            <strong>{{c.lastSubmitted.office}}</strong>
+          </div>
+          <div>
+            <span>STUDENT ID</span>
+            <strong>{{c.data.studentId}}</strong>
+          </div>
+          <div>
+            <span>AUTO-TASK &amp; SLA</span>
+            <strong>Active • Tracked</strong>
+          </div>
+        </div>
+
+        <div class="cp-stub-summary" ng-if="c.lastSubmitted.summary">
+          <span>SUBJECT</span>
+          <p>{{c.lastSubmitted.summary}}</p>
+        </div>
+      </div>
+
+      <div class="cp-modal-actions">
+        <button type="button" class="cp-btn-secondary" ng-click="c.closeSuccessModal()">
+          Close
+        </button>
+        <button type="button" class="cp-btn-primary" ng-click="c.goToMyRequests()">
+          <i class="fa fa-folder-open"></i> Track My Progress
+        </button>
+        <a class="cp-btn-emerald" href="?id=cp_student_dashboard">
+          <i class="fa fa-th-large"></i> Overview Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>]]></template>
+    </sp_widget>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>cab9a34ae03813107f441096a6768228</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 14:19:32</sys_created_on>
+        <sys_id>56b9a34ae03813107f441096a6768230</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-28 14:19:32</sys_updated_on>
+        <table>sp_widget</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

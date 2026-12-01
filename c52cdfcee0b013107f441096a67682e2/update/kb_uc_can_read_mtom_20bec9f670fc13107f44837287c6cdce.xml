@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="kb_uc_can_read_mtom">
+    <kb_uc_can_read_mtom action="INSERT_OR_UPDATE">
+        <kb_knowledge_base display_value="CampusPulse - Fees &amp; Scholarships">acbec9f670fc13107f44837287c6cdbf</kb_knowledge_base>
+        <sys_class_name>kb_uc_can_read_mtom</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-30 10:57:40</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>20bec9f670fc13107f44837287c6cdce</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>CampusPulse - Fees &amp; Scholarships.Any User</sys_name>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name>kb_uc_can_read_mtom_20bec9f670fc13107f44837287c6cdce</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-30 10:57:40</sys_updated_on>
+        <user_criteria display_value="Any User">f747c16473e72010565db0a8d4f6a7e2</user_criteria>
+    </kb_uc_can_read_mtom>
+</record_update>

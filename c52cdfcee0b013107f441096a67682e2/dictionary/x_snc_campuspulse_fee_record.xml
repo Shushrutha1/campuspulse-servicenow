@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" audit="true" db_object_id="83f52b5eb17413107f449c6b4d3c8839" label="Fee Record" max_length="40" name="x_snc_campuspulse_fee_record" type="collection">
+        <element label="Payment Date" max_length="40" name="payment_date" type="glide_date"/>
+        <element label="Due Amount" mandatory="true" max_length="20" name="due_amount" type="decimal"/>
+        <element label="Total Amount" mandatory="true" max_length="20" name="total_amount" type="decimal"/>
+        <element label="Due Date" max_length="40" name="due_date" type="glide_date"/>
+        <element choice="1" label="Payment Status" mandatory="true" max_length="40" name="payment_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Pending" value="pending"/>
+                <element inactive_on_update="false" label="Partially Paid" value="partially_paid"/>
+                <element inactive_on_update="false" label="Waived" value="waived"/>
+                <element inactive_on_update="false" label="Overdue" value="overdue"/>
+                <element inactive_on_update="false" label="Paid" value="paid"/>
+            </choice>
+        </element>
+        <element choice="1" label="Fee Type" mandatory="true" max_length="40" name="fee_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Tuition Fee" value="tuition_fee"/>
+                <element inactive_on_update="false" label="Library Fee" value="library_fee"/>
+                <element inactive_on_update="false" label="Hostel Fee" value="hostel_fee"/>
+                <element inactive_on_update="false" label="Other" value="other"/>
+                <element inactive_on_update="false" label="Examination Fee" value="examination_fee"/>
+            </choice>
+        </element>
+        <element label="Paid Amount" mandatory="true" max_length="20" name="paid_amount" type="decimal"/>
+        <element label="Fee Reference" mandatory="true" max_length="40" name="fee_reference" read_only="true" read_only_option="display_read_only" type="string"/>
+        <element label="Student" mandatory="true" max_length="32" name="student" reference="x_snc_campuspulse_student_profile" type="reference"/>
+        <element label="Transaction Reference" max_length="100" name="transaction_reference" type="string"/>
+        <index name="index">
+            <element name="student"/>
+        </index>
+    </element>
+</database>

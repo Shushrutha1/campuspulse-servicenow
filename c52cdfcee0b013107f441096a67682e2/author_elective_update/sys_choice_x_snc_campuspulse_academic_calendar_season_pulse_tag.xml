@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_choice action="INSERT_OR_UPDATE" field="season_pulse_tag" table="x_snc_campuspulse_academic_calendar" version="3">
+        <sys_choice_set action="INSERT_OR_UPDATE">
+            <element>season_pulse_tag</element>
+            <name>x_snc_campuspulse_academic_calendar</name>
+            <sys_class_name>sys_choice_set</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-29 13:16:19</sys_created_on>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>season_pulse_tag</sys_name>
+            <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+            <sys_update_name>sys_choice_x_snc_campuspulse_academic_calendar_season_pulse_tag</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-29 13:16:19</sys_updated_on>
+        </sys_choice_set>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>season_pulse_tag</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>High Load</label>
+            <language>en</language>
+            <name>x_snc_campuspulse_academic_calendar</name>
+            <sequence/>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-29 13:16:19</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-29 13:16:19</sys_updated_on>
+            <value>High Load</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>season_pulse_tag</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Low Load</label>
+            <language>en</language>
+            <name>x_snc_campuspulse_academic_calendar</name>
+            <sequence/>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-29 13:16:49</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-29 13:16:49</sys_updated_on>
+            <value>Low Load</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>season_pulse_tag</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Moderate Load</label>
+            <language>en</language>
+            <name>x_snc_campuspulse_academic_calendar</name>
+            <sequence/>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-29 13:16:35</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-29 13:16:35</sys_updated_on>
+            <value>Moderate Load</value>
+        </sys_choice>
+    </sys_choice>
+</record_update>

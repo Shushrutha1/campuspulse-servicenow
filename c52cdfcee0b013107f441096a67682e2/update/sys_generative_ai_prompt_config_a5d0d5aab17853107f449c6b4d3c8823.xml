@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_generative_ai_prompt_config">
+    <sys_generative_ai_prompt_config action="INSERT_OR_UPDATE">
+        <ai_config display_value="OneExtend Capability Definition: CampusPulse KB Policy Generator (Now LLM Service - Now LLM Generic)">6dd0d5aab17853107f449c6b4d3c8821</ai_config>
+        <definition display_value="CampusPulse KB Policy Generator (Now LLM Service - Now LLM Generic)">f2de0d66b17853107f449c6b4d3c8856</definition>
+        <filter_properties>{}</filter_properties>
+        <filter_type>default</filter_type>
+        <is_default>true</is_default>
+        <order>0</order>
+        <sys_class_name>sys_generative_ai_prompt_config</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-29 16:28:32</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>a5d0d5aab17853107f449c6b4d3c8823</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>6dd0d5aab17853107f449c6b4d3c8821</sys_name>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name>sys_generative_ai_prompt_config_a5d0d5aab17853107f449c6b4d3c8823</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-29 16:29:07</sys_updated_on>
+    </sys_generative_ai_prompt_config>
+</record_update>

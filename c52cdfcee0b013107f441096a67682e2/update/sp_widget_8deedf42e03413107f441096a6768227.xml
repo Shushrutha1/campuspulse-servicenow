@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($http, $window) {
+  var c = this;
+  c.username = '';
+  c.password = '';
+  c.loading = false;
+  c.errorMsg = '';
+
+  // If already logged in with a CampusPulse role, route immediately
+  if (c.data.isLoggedIn && c.data.redirectUrl) {
+    $window.location.href = c.data.redirectUrl;
+  }
+
+  c.fillDemo = function(uname) {
+    c.username = uname;
+    c.password = 'CampusPulse@123';
+    c.errorMsg = '';
+  };
+
+  c.submitLogin = function() {
+    if (!c.username || !c.password) return;
+    c.loading = true;
+    c.errorMsg = '';
+
+    // Authenticate via ServiceNow's standard login endpoint
+    var body = 'user_name=' + encodeURIComponent(c.username) +
+               '&user_password=' + encodeURIComponent(c.password) +
+               '&sys_action=sysverb_login';
+
+    $http({
+      method: 'POST',
+      url: '/login.do',
+      data: body,
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+    }).then(function() {
+      // Ask Server Script to detect role and return exact target dashboard
+      c.server.get({ action: 'check_role_redirect' }).then(function(res) {
+        c.loading = false;
+        if (res && res.data && res.data.isLoggedIn) {
+          $window.location.href = res.data.redirectUrl;
+        } else {
+          c.errorMsg = 'Invalid username or password. Try one of the Quick Role Demo accounts below.';
+        }
+      });
+    }, function() {
+      c.loading = false;
+      c.errorMsg = 'Authentication failed. Please check credentials and try again.';
+    });
+  };
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.cp-login-shell {
+  min-height: 100vh;
+  background: #070d1c;
+  color: #edf3ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.cp-login-orb {
+  position: absolute; border-radius: 50%; filter: blur(90px); opacity: .35; pointer-events: none;
+}
+.orb-1 { width: 380px; height: 380px; background: #3b6ef6; top: -80px; left: -60px; }
+.orb-2 { width: 340px; height: 340px; background: #14b88a; bottom: -90px; right: -50px; }
+
+.cp-login-card {
+  width: 100%; max-width: 440px;
+  background: rgba(15, 24, 46, .88);
+  border: 1px solid rgba(143, 169, 224, .18);
+  border-radius: 22px;
+  padding: 34px 32px;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+  position: relative; z-index: 2;
+}
+.cp-login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.cp-login-logo {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: linear-gradient(135deg, #4b7dff, #2553d6);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 16px; color: #fff;
+}
+.cp-login-logo span { color: #67f3c9; margin-left: 1px; }
+.cp-login-brand strong { display: block; font-size: 16px; letter-spacing: -.2px; }
+.cp-login-brand small { display: block; font-size: 9px; letter-spacing: 1.4px; color: #8ea4d2; font-weight: 700; }
+
+.cp-login-card h1 { font-size: 28px; font-weight: 800; margin: 0 0 6px; letter-spacing: -.5px; }
+.cp-login-card h1 span { color: #5b8cff; }
+.cp-login-sub { font-size: 13px; color: #96abd6; margin: 0 0 22px; line-height: 1.5; }
+
+.cp-login-err {
+  background: rgba(239, 68, 68, .15); border: 1px solid rgba(239, 68, 68, .4);
+  color: #fca5a5; padding: 10px 14px; border-radius: 10px; font-size: 12px; margin-bottom: 16px;
+}
+.cp-field { margin-bottom: 16px; }
+.cp-field label {
+  display: block; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #8ea4d2; margin-bottom: 7px;
+}
+.cp-input-wrap {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(9, 15, 30, .85); border: 1px solid rgba(143, 169, 224, .2);
+  border-radius: 12px; padding: 0 14px;
+}
+.cp-input-wrap i { color: #6f89bf; font-size: 13px; }
+.cp-input-wrap input {
+  width: 100%; background: transparent; border: none; outline: none;
+  color: #fff; font-size: 13px; padding: 12px 0;
+}
+.cp-login-btn {
+  width: 100%; padding: 13px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, #4b7dff, #2d5ce0);
+  color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 6px;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.cp-login-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(61, 110, 245, .4); }
+
+.cp-demo-divider {
+  text-align: center; margin: 22px 0 14px; position: relative;
+}
+.cp-demo-divider span {
+  background: #101a33; padding: 0 10px; font-size: 9px; font-weight: 800;
+  letter-spacing: 1.3px; color: #768ec0; position: relative; z-index: 1;
+}
+.cp-demo-divider:before {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(143, 169, 224, .15);
+}
+.cp-demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cp-demo-pill {
+  background: rgba(58, 86, 150, .18); border: 1px solid rgba(143, 169, 224, .18);
+  color: #cfe0ff; border-radius: 10px; padding: 9px 10px; font-size: 11px; font-weight: 600;
+  cursor: pointer; text-align: left; transition: background .15s;
+}
+.cp-demo-pill:hover { background: rgba(75, 125, 255, .28); color: #fff; }
+.cp-demo-pill i { color: #67f3c9; margin-right: 5px; }
+
+.cp-login-foot {
+  margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(143, 169, 224, .12);
+  font-size: 10px; color: #7e94c2; text-align: center;
+}
+.cp-login-foot i { color: #37d6a0; margin-right: 4px; }</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>cp_login_widget</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>CampusPulse Login</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+  var userId = gs.getUserID();
+  var isLoggedIn = gs.isLoggedIn() && gs.getUserName() !== 'guest';
+  data.isLoggedIn = isLoggedIn;
+
+  function getTargetPortalByRole() {
+    if (gs.hasRole('x_snc_campuspulse.management') ||
+        gs.hasRole('x_snc_campuspulse.office') ||
+        gs.hasRole('x_snc_campuspulse.faculty')) {
+      return '?id=cp_pulse_dashboard';
+    }
+    return '?id=cp_student_dashboard';
+  }
+
+  if (isLoggedIn) {
+    data.redirectUrl = getTargetPortalByRole();
+  }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 13:32:12</sys_created_on>
+        <sys_id>8deedf42e03413107f441096a6768227</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>CampusPulse Login</sys_name>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name>sp_widget_8deedf42e03413107f441096a6768227</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 07:53:32</sys_updated_on>
+        <template><![CDATA[<div class="cp-login-shell">
+  <div class="cp-login-orb orb-1"></div>
+  <div class="cp-login-orb orb-2"></div>
+
+  <div class="cp-login-card">
+    <div class="cp-login-brand">
+      <div class="cp-login-logo">CP<span>✦</span></div>
+      <div>
+        <strong>CampusPulse</strong>
+        <small>UNIFIED UNIVERSITY INTELLIGENCE</small>
+      </div>
+    </div>
+
+    <h1>Welcome back<span>.</span></h1>
+    <p class="cp-login-sub">Sign in with your university credentials to access your role-scoped workspace.</p>
+
+    <div class="cp-login-err" ng-if="c.errorMsg">
+      <i class="fa fa-exclamation-triangle"></i> {{c.errorMsg}}
+    </div>
+
+    <form ng-submit="c.submitLogin()">
+      <div class="cp-field">
+        <label>UNIVERSITY ID / USERNAME</label>
+        <div class="cp-input-wrap">
+          <i class="fa fa-user"></i>
+          <input type="text" ng-model="c.username" placeholder="e.g. cp2026001 or dean.management" required />
+        </div>
+      </div>
+
+      <div class="cp-field">
+        <label>PASSWORD</label>
+        <div class="cp-input-wrap">
+          <i class="fa fa-lock"></i>
+          <input type="password" ng-model="c.password" placeholder="Enter your password" required />
+        </div>
+      </div>
+
+      <button type="submit" class="cp-login-btn" ng-disabled="c.loading">
+        <i class="fa" ng-class="c.loading ? 'fa-spinner fa-spin' : 'fa-sign-in'"></i>
+        {{c.loading ? 'Authenticating & Checking ACLs...' : 'Sign In to CampusPulse'}}
+      </button>
+    </form>
+
+    <div class="cp-demo-divider"><span>QUICK ROLE DEMO FILL</span></div>
+
+    <div class="cp-demo-grid">
+      <button type="button" class="cp-demo-pill" ng-click="c.fillDemo('cp2026001')">
+        <i class="fa fa-graduation-cap"></i> Student (CP2026001)
+      </button>
+      <button type="button" class="cp-demo-pill" ng-click="c.fillDemo('prof.faculty')">
+        <i class="fa fa-chalkboard-teacher"></i> Faculty
+      </button>
+      <button type="button" class="cp-demo-pill" ng-click="c.fillDemo('registrar.office')">
+        <i class="fa fa-building"></i> Office Staff
+      </button>
+      <button type="button" class="cp-demo-pill" ng-click="c.fillDemo('dean.management')">
+        <i class="fa fa-shield"></i> Management (Dean)
+      </button>
+    </div>
+
+    <div class="cp-login-foot">
+      <i class="fa fa-lock"></i> Protected by CampusPulse Privacy Shield • Scoped RBAC &amp; Audit Enabled
+    </div>
+  </div>
+</div>]]></template>
+    </sp_widget>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>8deedf42e03413107f441096a6768227</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 13:32:13</sys_created_on>
+        <sys_id>5deedf42e03413107f441096a676822c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-28 13:32:13</sys_updated_on>
+        <table>sp_widget</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>
