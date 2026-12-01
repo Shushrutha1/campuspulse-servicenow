@@ -53,7 +53,6 @@
         <sys_class_name>sys_dictionary</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-28 15:09:32</sys_created_on>
-        <sys_id>3474fb86e0f813107f441096a6768259</sys_id>
         <sys_name>User</sys_name>
         <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
         <sys_policy/>

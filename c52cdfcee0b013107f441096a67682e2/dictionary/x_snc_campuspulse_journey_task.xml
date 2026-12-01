@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="e929642ab13453107f449c6b4d3c88a6" label="Journey Task" max_length="40" name="x_snc_campuspulse_journey_task" type="collection">
+        <element choice="3" default="moderate" label="Priority" mandatory="true" max_length="40" name="priority" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Low" value="low"/>
+                <element inactive_on_update="false" label="Critical" value="critical"/>
+                <element inactive_on_update="false" label="High" value="high"/>
+                <element inactive_on_update="false" label="Moderate" value="moderate"/>
+            </choice>
+        </element>
+        <element label="Assigned To" max_length="32" name="assigned_to" reference="sys_user" type="reference"/>
+        <element label="Work Notes" max_length="4000" name="work_notes" type="string"/>
+        <element label="Due Date" mandatory="true" max_length="40" name="due_date" type="glide_date"/>
+        <element label="Task Description" max_length="1000" name="task_description" type="string"/>
+        <element attributes="ignore_filter_on_new=true" default="javascript:global.getNextObjNumberPadded();" label="Number" max_length="40" name="number" type="string"/>
+        <element choice="1" label="Task Status" mandatory="true" max_length="40" name="task_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Cancelled" value="cancelled"/>
+                <element inactive_on_update="false" label="Pending" value="pending"/>
+                <element inactive_on_update="false" label="On Hold" value="on_hold"/>
+                <element inactive_on_update="false" label="Work in Progress" value="work_in_progress"/>
+                <element inactive_on_update="false" label="Completed" value="completed"/>
+                <element inactive_on_update="false" label="Open" value="open"/>
+            </choice>
+        </element>
+        <element label="Parent Case" mandatory="true" max_length="32" name="parent_case" reference="x_snc_campuspulse_student_journey_case" type="reference"/>
+        <element label="Task Number" mandatory="true" max_length="30" name="task_number" type="string"/>
+        <element label="Completed Date" max_length="40" name="completed_date" type="glide_date_time"/>
+        <element label="Task Name" mandatory="true" max_length="100" name="task_name" type="string"/>
+        <element label="Assignment Group" mandatory="true" max_length="32" name="assignment_group" reference="sys_user_group" type="reference"/>
+        <index name="index">
+            <element name="parent_case"/>
+        </index>
+        <index name="index2">
+            <element name="assigned_to"/>
+        </index>
+        <index name="index3">
+            <element name="assignment_group"/>
+        </index>
+    </element>
+</database>

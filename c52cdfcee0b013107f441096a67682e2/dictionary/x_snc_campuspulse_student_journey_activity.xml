@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" audit="true" db_object_id="03310422b13c13107f449c6b4d3c881e" label="Student Journey Activity" max_length="40" name="x_snc_campuspulse_student_journey_activity" type="collection">
+        <element label="Activity Number" mandatory="true" max_length="30" name="activity_number" type="string"/>
+        <element label="Description" mandatory="true" max_length="1000" name="description" type="string"/>
+        <element label="Updated By" mandatory="true" max_length="32" name="updated_by" reference="sys_user" type="reference"/>
+        <element choice="1" label="Activity Type" mandatory="true" max_length="40" name="activity_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Status Changed" value="status_changed"/>
+                <element inactive_on_update="false" label="Case Resolved" value="case_resolved"/>
+                <element inactive_on_update="false" label="Case Created" value="case_created"/>
+                <element inactive_on_update="false" label="Comment Added" value="comment_added"/>
+                <element inactive_on_update="false" label="Approval Requested" value="approval_requested"/>
+                <element inactive_on_update="false" label="Approval Completed" value="approval_completed"/>
+                <element inactive_on_update="false" label="Department Assigned" value="department_assigned"/>
+            </choice>
+        </element>
+        <element label="Comments" max_length="2000" name="comments" type="string"/>
+        <element label="New State" max_length="50" name="new_state" type="string"/>
+        <element label="Previous State" max_length="50" name="previous_state" type="string"/>
+        <element label="Activity Date" mandatory="true" max_length="40" name="activity_date" type="glide_date_time"/>
+        <element label="Journey Case" mandatory="true" max_length="32" name="journey_case" reference="x_snc_campuspulse_student_journey_case" type="reference"/>
+        <index name="index">
+            <element name="journey_case"/>
+        </index>
+        <index name="index2">
+            <element name="updated_by"/>
+        </index>
+    </element>
+</database>

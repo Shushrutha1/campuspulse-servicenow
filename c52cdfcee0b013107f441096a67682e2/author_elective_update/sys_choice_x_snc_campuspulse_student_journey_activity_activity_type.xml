@@ -1,140 +1,152 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update>
-    <sys_choice action="INSERT_OR_UPDATE" field="task_status" table="x_snc_campuspulse_journey_task" version="3">
+    <sys_choice action="INSERT_OR_UPDATE" field="activity_type" table="x_snc_campuspulse_student_journey_activity" version="3">
         <sys_choice_set action="INSERT_OR_UPDATE">
-            <element>task_status</element>
-            <name>x_snc_campuspulse_journey_task</name>
+            <element>activity_type</element>
+            <name>x_snc_campuspulse_student_journey_activity</name>
             <sys_class_name>sys_choice_set</sys_class_name>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 14:13:14</sys_created_on>
-            <sys_id>efd1b0aeb13453107f449c6b4d3c88da</sys_id>
+            <sys_created_on>2026-11-29 10:47:35</sys_created_on>
             <sys_mod_count>0</sys_mod_count>
-            <sys_name>task_status</sys_name>
+            <sys_name>activity_type</sys_name>
             <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
             <sys_policy/>
             <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
-            <sys_update_name>sys_choice_x_snc_campuspulse_journey_task_task_status</sys_update_name>
+            <sys_update_name>sys_choice_x_snc_campuspulse_student_journey_activity_activity_type</sys_update_name>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 14:13:14</sys_updated_on>
+            <sys_updated_on>2026-11-29 10:47:35</sys_updated_on>
         </sys_choice_set>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>task_status</element>
+            <element>activity_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Cancelled</label>
+            <label>Approval Completed</label>
             <language>en</language>
-            <name>x_snc_campuspulse_journey_task</name>
+            <name>x_snc_campuspulse_student_journey_activity</name>
             <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 14:16:08</sys_created_on>
+            <sys_created_on>2026-11-29 10:49:32</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>0f72f8aab17453107f449c6b4d3c886f</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 14:16:08</sys_updated_on>
-            <value>cancelled</value>
+            <sys_updated_on>2026-11-29 10:49:32</sys_updated_on>
+            <value>approval_completed</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>task_status</element>
+            <element>activity_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Completed</label>
+            <label>Approval Requested</label>
             <language>en</language>
-            <name>x_snc_campuspulse_journey_task</name>
+            <name>x_snc_campuspulse_student_journey_activity</name>
             <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 14:15:31</sys_created_on>
+            <sys_created_on>2026-11-29 10:49:03</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>d552f4aab17453107f449c6b4d3c887f</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 14:15:31</sys_updated_on>
-            <value>completed</value>
+            <sys_updated_on>2026-11-29 10:49:03</sys_updated_on>
+            <value>approval_requested</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>task_status</element>
+            <element>activity_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>On Hold</label>
+            <label>Case Created</label>
             <language>en</language>
-            <name>x_snc_campuspulse_journey_task</name>
+            <name>x_snc_campuspulse_student_journey_activity</name>
             <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 14:15:02</sys_created_on>
+            <sys_created_on>2026-11-29 10:47:35</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>9932b06ab17453107f449c6b4d3c88d2</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 14:15:02</sys_updated_on>
-            <value>on_hold</value>
+            <sys_updated_on>2026-11-29 10:47:35</sys_updated_on>
+            <value>case_created</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>task_status</element>
+            <element>activity_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Open</label>
+            <label>Case Resolved</label>
             <language>en</language>
-            <name>x_snc_campuspulse_journey_task</name>
+            <name>x_snc_campuspulse_student_journey_activity</name>
             <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 14:13:14</sys_created_on>
+            <sys_created_on>2026-11-29 10:51:00</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>fdc1346ab17453107f449c6b4d3c8818</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 14:13:14</sys_updated_on>
-            <value>open</value>
+            <sys_updated_on>2026-11-29 10:51:00</sys_updated_on>
+            <value>case_resolved</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>task_status</element>
+            <element>activity_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Pending</label>
+            <label>Comment Added</label>
             <language>en</language>
-            <name>x_snc_campuspulse_journey_task</name>
+            <name>x_snc_campuspulse_student_journey_activity</name>
             <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 14:14:27</sys_created_on>
+            <sys_created_on>2026-11-29 10:50:19</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>621230aab17453107f449c6b4d3c880d</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 14:14:27</sys_updated_on>
-            <value>pending</value>
+            <sys_updated_on>2026-11-29 10:50:19</sys_updated_on>
+            <value>comment_added</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>task_status</element>
+            <element>activity_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Work in Progress</label>
+            <label>Department Assigned</label>
             <language>en</language>
-            <name>x_snc_campuspulse_journey_task</name>
+            <name>x_snc_campuspulse_student_journey_activity</name>
             <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 14:14:02</sys_created_on>
+            <sys_created_on>2026-11-29 10:48:09</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>c3f1786ab17453107f449c6b4d3c887b</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 14:14:02</sys_updated_on>
-            <value>work_in_progress</value>
+            <sys_updated_on>2026-11-29 10:48:09</sys_updated_on>
+            <value>department_assigned</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>activity_type</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Status Changed</label>
+            <language>en</language>
+            <name>x_snc_campuspulse_student_journey_activity</name>
+            <sequence/>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-29 10:48:35</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-29 10:48:35</sys_updated_on>
+            <value>status_changed</value>
         </sys_choice>
     </sys_choice>
 </record_update>

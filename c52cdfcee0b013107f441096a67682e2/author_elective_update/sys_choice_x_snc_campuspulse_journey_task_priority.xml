@@ -1,60 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update>
-    <sys_choice action="INSERT_OR_UPDATE" field="priority" table="x_snc_campuspulse_student_journey_case" version="3">
+    <sys_choice action="INSERT_OR_UPDATE" field="priority" table="x_snc_campuspulse_journey_task" version="3">
         <sys_choice_set action="INSERT_OR_UPDATE">
             <element>priority</element>
-            <name>x_snc_campuspulse_student_journey_case</name>
+            <name>x_snc_campuspulse_journey_task</name>
             <sys_class_name>sys_choice_set</sys_class_name>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:37:11</sys_created_on>
-            <sys_id>c5f4e7dab17413107f449c6b4d3c88f5</sys_id>
+            <sys_created_on>2026-11-29 14:18:51</sys_created_on>
             <sys_mod_count>0</sys_mod_count>
             <sys_name>priority</sys_name>
             <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
             <sys_policy/>
             <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
-            <sys_update_name>sys_choice_x_snc_campuspulse_student_journey_case_priority</sys_update_name>
+            <sys_update_name>sys_choice_x_snc_campuspulse_journey_task_priority</sys_update_name>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:37:11</sys_updated_on>
+            <sys_updated_on>2026-11-29 14:18:51</sys_updated_on>
         </sys_choice_set>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
             <element>priority</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Low</label>
+            <label>Critical</label>
             <language>en</language>
-            <name>x_snc_campuspulse_student_journey_case</name>
-            <sequence>0</sequence>
+            <name>x_snc_campuspulse_journey_task</name>
+            <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:37:11</sys_created_on>
+            <sys_created_on>2026-11-29 14:18:51</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>cdf4e7dab17413107f449c6b4d3c88f4</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:37:11</sys_updated_on>
-            <value>low</value>
-        </sys_choice>
-        <sys_choice action="INSERT_OR_UPDATE">
-            <dependent_value/>
-            <element>priority</element>
-            <hint/>
-            <inactive>false</inactive>
-            <label>Medium</label>
-            <language>en</language>
-            <name>x_snc_campuspulse_student_journey_case</name>
-            <sequence>1</sequence>
-            <synonyms/>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:37:11</sys_created_on>
-            <sys_domain>global</sys_domain>
-            <sys_domain_path>/</sys_domain_path>
-            <sys_id>01f4e7dab17413107f449c6b4d3c88f7</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:37:11</sys_updated_on>
-            <value>medium</value>
+            <sys_updated_on>2026-11-29 14:18:51</sys_updated_on>
+            <value>critical</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
@@ -63,17 +41,16 @@
             <inactive>false</inactive>
             <label>High</label>
             <language>en</language>
-            <name>x_snc_campuspulse_student_journey_case</name>
-            <sequence>2</sequence>
+            <name>x_snc_campuspulse_journey_task</name>
+            <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:37:11</sys_created_on>
+            <sys_created_on>2026-11-29 14:21:36</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>45f4e7dab17413107f449c6b4d3c88f8</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:37:11</sys_updated_on>
+            <sys_updated_on>2026-11-29 14:21:36</sys_updated_on>
             <value>high</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -81,20 +58,38 @@
             <element>priority</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Critical</label>
+            <label>Low</label>
             <language>en</language>
-            <name>x_snc_campuspulse_student_journey_case</name>
-            <sequence>3</sequence>
+            <name>x_snc_campuspulse_journey_task</name>
+            <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:37:11</sys_created_on>
+            <sys_created_on>2026-11-29 14:24:44</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>89f4e7dab17413107f449c6b4d3c88f9</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:37:11</sys_updated_on>
-            <value>critical</value>
+            <sys_updated_on>2026-11-29 14:24:44</sys_updated_on>
+            <value>low</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>priority</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Moderate</label>
+            <language>en</language>
+            <name>x_snc_campuspulse_journey_task</name>
+            <sequence/>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-29 14:24:02</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-29 14:24:02</sys_updated_on>
+            <value>moderate</value>
         </sys_choice>
     </sys_choice>
 </record_update>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" audit="true" db_object_id="86f4c496e07c13107f441096a676824c" label="Student Journey Case" max_length="40" name="x_snc_campuspulse_student_journey_case" type="collection">
+        <element attributes="ignore_filter_on_new=true" default="javascript:global.getNextObjNumberPadded();" label="Number" max_length="40" name="number" type="string"/>
+        <element label="Short Description" mandatory="true" max_length="160" name="short_description" type="string"/>
+        <element label="Student" mandatory="true" max_length="32" name="student" reference="x_snc_campuspulse_student_profile" type="reference"/>
+        <element label="Case Number" mandatory="true" max_length="30" name="case_number" type="string"/>
+        <element label="Assigned To" max_length="32" name="assigned_to" reference="sys_user" type="reference"/>
+        <element label="Resolution Notes" max_length="4000" name="resolution_notes" type="string"/>
+        <element label="Due Date" max_length="40" name="due_date" type="glide_date"/>
+        <element label="Closed Date" max_length="40" name="closed_date" type="glide_date"/>
+        <element choice="1" label="Priority" max_length="40" name="priority" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Medium" sequence="1" value="medium"/>
+                <element inactive_on_update="false" label="High" sequence="2" value="high"/>
+                <element inactive_on_update="false" label="Critical" sequence="3" value="critical"/>
+                <element inactive_on_update="false" label="Low" sequence="0" value="low"/>
+            </choice>
+        </element>
+        <element label="Description" max_length="4000" name="description" type="string"/>
+        <element choice="1" label="Case Type" mandatory="true" max_length="40" name="case_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Admission" sequence="0" value="admission"/>
+                <element inactive_on_update="false" label="Hostel" sequence="4" value="hostel"/>
+                <element inactive_on_update="false" label="Fee" sequence="3" value="fee"/>
+                <element inactive_on_update="false" label="General Enquiry" sequence="6" value="general_enquiry"/>
+                <element inactive_on_update="false" label="Certificate" sequence="2" value="certificate"/>
+                <element inactive_on_update="false" label="Examination" sequence="1" value="examination"/>
+                <element inactive_on_update="false" label="Complaint" sequence="5" value="complaint"/>
+            </choice>
+        </element>
+        <element choice="1" label="Status" max_length="40" name="status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Closed" sequence="4" value="closed"/>
+                <element inactive_on_update="false" label="In Progress" sequence="1" value="In Progress"/>
+                <element inactive_on_update="false" label="Resolved" sequence="3" value="resolved"/>
+                <element inactive_on_update="false" label="New" sequence="0" value="new"/>
+                <element inactive_on_update="false" label="Waiting for Student" sequence="2" value="waiting_for_student"/>
+                <element inactive_on_update="false" label="Cancelled" sequence="5" value="cancelled"/>
+            </choice>
+        </element>
+        <index name="index">
+            <element name="student"/>
+        </index>
+        <index name="index2">
+            <element name="assigned_to"/>
+        </index>
+    </element>
+</database>

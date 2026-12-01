@@ -1,120 +1,133 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update>
-    <sys_choice action="INSERT_OR_UPDATE" field="fee_type" table="x_snc_campuspulse_fee_record" version="3">
+    <sys_choice action="INSERT_OR_UPDATE" field="task_status" table="x_snc_campuspulse_journey_task" version="3">
         <sys_choice_set action="INSERT_OR_UPDATE">
-            <element>fee_type</element>
-            <name>x_snc_campuspulse_fee_record</name>
+            <element>task_status</element>
+            <name>x_snc_campuspulse_journey_task</name>
             <sys_class_name>sys_choice_set</sys_class_name>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:47:01</sys_created_on>
-            <sys_id>85376bdab17413107f449c6b4d3c886e</sys_id>
+            <sys_created_on>2026-11-29 14:13:14</sys_created_on>
             <sys_mod_count>0</sys_mod_count>
-            <sys_name>fee_type</sys_name>
+            <sys_name>task_status</sys_name>
             <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
             <sys_policy/>
             <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
-            <sys_update_name>sys_choice_x_snc_campuspulse_fee_record_fee_type</sys_update_name>
+            <sys_update_name>sys_choice_x_snc_campuspulse_journey_task_task_status</sys_update_name>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:47:01</sys_updated_on>
+            <sys_updated_on>2026-11-29 14:13:14</sys_updated_on>
         </sys_choice_set>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>fee_type</element>
+            <element>task_status</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Examination Fee</label>
+            <label>Cancelled</label>
             <language>en</language>
-            <name>x_snc_campuspulse_fee_record</name>
+            <name>x_snc_campuspulse_journey_task</name>
             <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:47:34</sys_created_on>
+            <sys_created_on>2026-11-29 14:16:08</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>d4476712b1b413107f449c6b4d3c8813</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:47:34</sys_updated_on>
-            <value>examination_fee</value>
+            <sys_updated_on>2026-11-29 14:16:08</sys_updated_on>
+            <value>cancelled</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>fee_type</element>
+            <element>task_status</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Hostel Fee</label>
+            <label>Completed</label>
             <language>en</language>
-            <name>x_snc_campuspulse_fee_record</name>
+            <name>x_snc_campuspulse_journey_task</name>
             <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:48:19</sys_created_on>
+            <sys_created_on>2026-11-29 14:15:31</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>2877ab12b1b413107f449c6b4d3c885d</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:48:19</sys_updated_on>
-            <value>hostel_fee</value>
+            <sys_updated_on>2026-11-29 14:15:31</sys_updated_on>
+            <value>completed</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>fee_type</element>
+            <element>task_status</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Library Fee</label>
+            <label>On Hold</label>
             <language>en</language>
-            <name>x_snc_campuspulse_fee_record</name>
+            <name>x_snc_campuspulse_journey_task</name>
             <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:49:01</sys_created_on>
+            <sys_created_on>2026-11-29 14:15:02</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>2697ef12b1b413107f449c6b4d3c88f4</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:49:01</sys_updated_on>
-            <value>library_fee</value>
+            <sys_updated_on>2026-11-29 14:15:02</sys_updated_on>
+            <value>on_hold</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>fee_type</element>
+            <element>task_status</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Other</label>
+            <label>Open</label>
             <language>en</language>
-            <name>x_snc_campuspulse_fee_record</name>
+            <name>x_snc_campuspulse_journey_task</name>
             <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:49:32</sys_created_on>
+            <sys_created_on>2026-11-29 14:13:14</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>97b72752b1b413107f449c6b4d3c8823</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:49:32</sys_updated_on>
-            <value>other</value>
+            <sys_updated_on>2026-11-29 14:13:14</sys_updated_on>
+            <value>open</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>fee_type</element>
+            <element>task_status</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Tuition Fee</label>
+            <label>Pending</label>
             <language>en</language>
-            <name>x_snc_campuspulse_fee_record</name>
+            <name>x_snc_campuspulse_journey_task</name>
             <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:47:01</sys_created_on>
+            <sys_created_on>2026-11-29 14:14:27</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>00276312b1b413107f449c6b4d3c885b</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:47:01</sys_updated_on>
-            <value>tuition_fee</value>
+            <sys_updated_on>2026-11-29 14:14:27</sys_updated_on>
+            <value>pending</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>task_status</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Work in Progress</label>
+            <language>en</language>
+            <name>x_snc_campuspulse_journey_task</name>
+            <sequence/>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-29 14:14:02</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-29 14:14:02</sys_updated_on>
+            <value>work_in_progress</value>
         </sys_choice>
     </sys_choice>
 </record_update>

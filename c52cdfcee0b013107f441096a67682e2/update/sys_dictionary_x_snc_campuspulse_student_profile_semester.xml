@@ -53,7 +53,6 @@
         <sys_class_name>sys_dictionary</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-28 15:43:30</sys_created_on>
-        <sys_id>6cdc7b86e03c13107f441096a676820c</sys_id>
         <sys_name>Semester</sys_name>
         <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
         <sys_policy/>

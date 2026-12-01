@@ -48,7 +48,6 @@
         <sys_class_name>sys_dictionary</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-29 08:37:09</sys_created_on>
-        <sys_id>e8f4a7dab17413107f449c6b4d3c88ff</sys_id>
         <sys_name>Priority</sys_name>
         <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
         <sys_policy/>

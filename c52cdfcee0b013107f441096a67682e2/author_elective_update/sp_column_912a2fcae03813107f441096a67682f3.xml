@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_column">
+    <sp_column action="DELETE">
+        <aria_label/>
+        <class_name/>
+        <order>1</order>
+        <semantic_tag/>
+        <size>12</size>
+        <size_lg/>
+        <size_sm/>
+        <size_xs/>
+        <sp_row display_value="1">592a2fcae03813107f441096a67682ef</sp_row>
+        <sys_class_name>sp_column</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 14:21:22</sys_created_on>
+        <sys_id>912a2fcae03813107f441096a67682f3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>1</sys_name>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name>sp_column_912a2fcae03813107f441096a67682f3</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-28 14:21:22</sys_updated_on>
+    </sp_column>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</application>
+        <file_path/>
+        <instance_id>ed05706197b0175007d2fd81c153af55</instance_id>
+        <instance_name>sya-nov-3729-0001</instance_name>
+        <name>sp_column_912a2fcae03813107f441096a67682f3</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_column"><sp_column action="INSERT_OR_UPDATE"><aria_label/><class_name/><order>1</order><semantic_tag/><size>12</size><size_lg/><size_sm/><size_xs/><sp_row display_value="1">592a2fcae03813107f441096a67682ef</sp_row><sys_class_name>sp_column</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-11-28 14:21:22</sys_created_on><sys_id>912a2fcae03813107f441096a67682f3</sys_id><sys_mod_count>0</sys_mod_count><sys_name>1</sys_name><sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package><sys_policy/><sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope><sys_update_name>sp_column_912a2fcae03813107f441096a67682f3</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-11-28 14:21:22</sys_updated_on></sp_column></record_update>]]></payload>
+        <payload_hash>-492099987</payload_hash>
+        <record_name>1</record_name>
+        <reverted_from/>
+        <source>512cdfcee0b013107f441096a67682e8</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 14:21:22</sys_created_on>
+        <sys_id>912aafcae03813107f441096a67682c2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a222883a9b0000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-28 14:21:22</sys_updated_on>
+        <type>Column</type>
+        <update_guid>952aafcae138131023041acc0db9edc1</update_guid>
+        <update_guid_history>952aafcae138131023041acc0db9edc1:-492099987</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="1">1f69ec2ab13453107f449c6b4d3c88b5</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-29 13:36:21</sys_created_on>
+        <sys_db_object display_value="" name="sp_column">sp_column</sys_db_object>
+        <sys_id>0617047edf85406ab4656d651806c669</sys_id>
+        <sys_metadata>912a2fcae03813107f441096a67682f3</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>1</sys_name>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_scope_delete display_value="">40c9ef549417491c9b4d90e44b68a784</sys_scope_delete>
+        <sys_update_name>sp_column_912a2fcae03813107f441096a67682f3</sys_update_name>
+        <sys_update_version display_value="sp_column_912a2fcae03813107f441096a67682f3">912aafcae03813107f441096a67682c2</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-29 13:36:21</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

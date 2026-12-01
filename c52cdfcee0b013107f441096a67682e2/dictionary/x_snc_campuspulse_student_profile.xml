@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" audit="true" db_object_id="4d7f2f0ee0b813107f441096a67682e9" label="Student Profile" max_length="40" name="x_snc_campuspulse_student_profile" type="collection">
+        <element label="Phone" max_length="20" name="phone" type="string"/>
+        <element label="User" mandatory="true" max_length="32" name="user" reference="sys_user" type="reference"/>
+        <element label="Program" mandatory="true" max_length="120" name="program" type="string"/>
+        <element label="Academic Year" max_length="20" name="academic_year" type="string"/>
+        <element label="Semester" mandatory="true" max_length="40" name="semester" type="integer"/>
+        <element label="Email" mandatory="true" max_length="100" name="email" type="string"/>
+        <element label="Enrollment Date" max_length="40" name="enrollment_date" type="glide_date"/>
+        <element label="Department" max_length="120" name="department" type="string"/>
+        <element label="Last Name" max_length="80" name="last_name" type="string"/>
+        <element display="true" label="Student ID" mandatory="true" max_length="30" name="student_id" read_only="true" read_only_option="display_read_only" type="string"/>
+        <element choice="1" label="Status" mandatory="true" max_length="40" name="status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Suspended" value="suspended"/>
+                <element inactive_on_update="false" label="Inactive" value="inactive"/>
+                <element inactive_on_update="false" label="Active" value="active"/>
+                <element inactive_on_update="false" label="Graduated" value="graduated"/>
+            </choice>
+        </element>
+        <element label="First Name" mandatory="true" max_length="80" name="first_name" type="string"/>
+        <index name="index">
+            <element name="user"/>
+        </index>
+    </element>
+</database>

@@ -1,140 +1,152 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update>
-    <sys_choice action="INSERT_OR_UPDATE" field="status" table="x_snc_campuspulse_student_journey_case" version="3">
+    <sys_choice action="INSERT_OR_UPDATE" field="case_type" table="x_snc_campuspulse_student_journey_case" version="3">
         <sys_choice_set action="INSERT_OR_UPDATE">
-            <element>status</element>
+            <element>case_type</element>
             <name>x_snc_campuspulse_student_journey_case</name>
             <sys_class_name>sys_choice_set</sys_class_name>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 07:53:14</sys_created_on>
-            <sys_id>11ead356b13413107f449c6b4d3c882b</sys_id>
+            <sys_created_on>2026-11-28 16:32:49</sys_created_on>
             <sys_mod_count>0</sys_mod_count>
-            <sys_name>status</sys_name>
+            <sys_name>case_type</sys_name>
             <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
             <sys_policy/>
             <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
-            <sys_update_name>sys_choice_x_snc_campuspulse_student_journey_case_status</sys_update_name>
+            <sys_update_name>sys_choice_x_snc_campuspulse_student_journey_case_case_type</sys_update_name>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 07:53:14</sys_updated_on>
+            <sys_updated_on>2026-11-28 16:32:49</sys_updated_on>
         </sys_choice_set>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>status</element>
+            <element>case_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>New</label>
+            <label>Admission</label>
             <language>en</language>
             <name>x_snc_campuspulse_student_journey_case</name>
             <sequence>0</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:37:12</sys_created_on>
+            <sys_created_on>2026-11-28 16:32:49</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>95f42bdab17413107f449c6b4d3c886f</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:37:12</sys_updated_on>
-            <value>new</value>
+            <sys_updated_on>2026-11-28 16:32:49</sys_updated_on>
+            <value>admission</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>status</element>
+            <element>case_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>In Progress</label>
+            <label>Examination</label>
             <language>en</language>
             <name>x_snc_campuspulse_student_journey_case</name>
             <sequence>1</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 07:53:38</sys_created_on>
+            <sys_created_on>2026-11-28 16:32:49</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>23ea5756b13413107f449c6b4d3c88ce</sys_id>
-            <sys_mod_count>1</sys_mod_count>
+            <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:37:12</sys_updated_on>
-            <value>In Progress</value>
+            <sys_updated_on>2026-11-28 16:32:49</sys_updated_on>
+            <value>examination</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>status</element>
+            <element>case_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Waiting for Student</label>
+            <label>Certificate</label>
             <language>en</language>
             <name>x_snc_campuspulse_student_journey_case</name>
             <sequence>2</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:37:12</sys_created_on>
+            <sys_created_on>2026-11-28 16:32:49</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>9df42bdab17413107f449c6b4d3c8871</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:37:12</sys_updated_on>
-            <value>waiting_for_student</value>
+            <sys_updated_on>2026-11-28 16:32:49</sys_updated_on>
+            <value>certificate</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>status</element>
+            <element>case_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Resolved</label>
+            <label>Fee</label>
             <language>en</language>
             <name>x_snc_campuspulse_student_journey_case</name>
             <sequence>3</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:37:12</sys_created_on>
+            <sys_created_on>2026-11-28 16:32:49</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>51f42bdab17413107f449c6b4d3c8873</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:37:12</sys_updated_on>
-            <value>resolved</value>
+            <sys_updated_on>2026-11-28 16:32:49</sys_updated_on>
+            <value>fee</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>status</element>
+            <element>case_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Closed</label>
+            <label>Hostel</label>
             <language>en</language>
             <name>x_snc_campuspulse_student_journey_case</name>
             <sequence>4</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:37:12</sys_created_on>
+            <sys_created_on>2026-11-28 16:32:49</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>15f42bdab17413107f449c6b4d3c8874</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:37:12</sys_updated_on>
-            <value>closed</value>
+            <sys_updated_on>2026-11-28 16:32:49</sys_updated_on>
+            <value>hostel</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>status</element>
+            <element>case_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Cancelled</label>
+            <label>Complaint</label>
             <language>en</language>
             <name>x_snc_campuspulse_student_journey_case</name>
             <sequence>5</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 08:37:12</sys_created_on>
+            <sys_created_on>2026-11-28 16:32:49</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>d5f42bdab17413107f449c6b4d3c8875</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 08:37:12</sys_updated_on>
-            <value>cancelled</value>
+            <sys_updated_on>2026-11-28 16:32:49</sys_updated_on>
+            <value>complaint</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>case_type</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>General Enquiry</label>
+            <language>en</language>
+            <name>x_snc_campuspulse_student_journey_case</name>
+            <sequence>6</sequence>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-28 16:32:49</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-28 16:32:49</sys_updated_on>
+            <value>general_enquiry</value>
         </sys_choice>
     </sys_choice>
 </record_update>

@@ -1,120 +1,114 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update>
-    <sys_choice action="INSERT_OR_UPDATE" field="preparation_status" table="x_snc_campuspulse_academic_calendar" version="3">
+    <sys_choice action="INSERT_OR_UPDATE" field="fee_type" table="x_snc_campuspulse_fee_record" version="3">
         <sys_choice_set action="INSERT_OR_UPDATE">
-            <element>preparation_status</element>
-            <name>x_snc_campuspulse_academic_calendar</name>
+            <element>fee_type</element>
+            <name>x_snc_campuspulse_fee_record</name>
             <sys_class_name>sys_choice_set</sys_class_name>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 13:24:46</sys_created_on>
-            <sys_id>f9c660e2b13453107f449c6b4d3c885d</sys_id>
+            <sys_created_on>2026-11-29 08:47:01</sys_created_on>
             <sys_mod_count>0</sys_mod_count>
-            <sys_name>preparation_status</sys_name>
+            <sys_name>fee_type</sys_name>
             <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
             <sys_policy/>
             <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
-            <sys_update_name>sys_choice_x_snc_campuspulse_academic_calendar_preparation_status</sys_update_name>
+            <sys_update_name>sys_choice_x_snc_campuspulse_fee_record_fee_type</sys_update_name>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 13:24:46</sys_updated_on>
+            <sys_updated_on>2026-11-29 08:47:01</sys_updated_on>
         </sys_choice_set>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>preparation_status</element>
+            <element>fee_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Planned</label>
+            <label>Examination Fee</label>
             <language>en</language>
-            <name>x_snc_campuspulse_academic_calendar</name>
-            <sequence>0</sequence>
+            <name>x_snc_campuspulse_fee_record</name>
+            <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 13:24:46</sys_created_on>
+            <sys_created_on>2026-11-29 08:47:34</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>f1c660e2b13453107f449c6b4d3c885d</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 13:24:46</sys_updated_on>
-            <value>planned</value>
+            <sys_updated_on>2026-11-29 08:47:34</sys_updated_on>
+            <value>examination_fee</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>preparation_status</element>
+            <element>fee_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>In Preparation</label>
+            <label>Hostel Fee</label>
             <language>en</language>
-            <name>x_snc_campuspulse_academic_calendar</name>
-            <sequence>1</sequence>
+            <name>x_snc_campuspulse_fee_record</name>
+            <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 13:24:46</sys_created_on>
+            <sys_created_on>2026-11-29 08:48:19</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>b5c660e2b13453107f449c6b4d3c885f</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 13:24:46</sys_updated_on>
-            <value>in_preparation</value>
+            <sys_updated_on>2026-11-29 08:48:19</sys_updated_on>
+            <value>hostel_fee</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>preparation_status</element>
+            <element>fee_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Ready</label>
+            <label>Library Fee</label>
             <language>en</language>
-            <name>x_snc_campuspulse_academic_calendar</name>
-            <sequence>2</sequence>
+            <name>x_snc_campuspulse_fee_record</name>
+            <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 13:24:46</sys_created_on>
+            <sys_created_on>2026-11-29 08:49:01</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>7dc660e2b13453107f449c6b4d3c8860</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 13:24:46</sys_updated_on>
-            <value>ready</value>
+            <sys_updated_on>2026-11-29 08:49:01</sys_updated_on>
+            <value>library_fee</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>preparation_status</element>
+            <element>fee_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Completed</label>
+            <label>Other</label>
             <language>en</language>
-            <name>x_snc_campuspulse_academic_calendar</name>
-            <sequence>3</sequence>
+            <name>x_snc_campuspulse_fee_record</name>
+            <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 13:24:46</sys_created_on>
+            <sys_created_on>2026-11-29 08:49:32</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>35c660e2b13453107f449c6b4d3c8862</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 13:24:46</sys_updated_on>
-            <value>completed</value>
+            <sys_updated_on>2026-11-29 08:49:32</sys_updated_on>
+            <value>other</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
             <dependent_value/>
-            <element>preparation_status</element>
+            <element>fee_type</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Cancelled</label>
+            <label>Tuition Fee</label>
             <language>en</language>
-            <name>x_snc_campuspulse_academic_calendar</name>
-            <sequence>4</sequence>
+            <name>x_snc_campuspulse_fee_record</name>
+            <sequence/>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-11-29 13:24:46</sys_created_on>
+            <sys_created_on>2026-11-29 08:47:01</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
-            <sys_id>f9c660e2b13453107f449c6b4d3c8863</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-11-29 13:24:46</sys_updated_on>
-            <value>cancelled</value>
+            <sys_updated_on>2026-11-29 08:47:01</sys_updated_on>
+            <value>tuition_fee</value>
         </sys_choice>
     </sys_choice>
 </record_update>

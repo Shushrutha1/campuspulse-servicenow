@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" audit="true" db_object_id="a4e0aca6b1f053107f449c6b4d3c8877" label="Academic Calendar" max_length="40" name="x_snc_campuspulse_academic_calendar" type="collection">
+        <element label="Target Semester" max_length="40" name="target_semester" type="string_full_utf8"/>
+        <element label="Department" max_length="100" name="department" type="string"/>
+        <element label="Description" max_length="500" name="description" type="string_full_utf8"/>
+        <element choice="1" display="true" label="Event Type" mandatory="true" max_length="40" name="category" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Admissions" sequence="1" value="Admissions"/>
+                <element inactive_on_update="false" label="Examinations" sequence="3" value="examinations"/>
+                <element inactive_on_update="false" label="Scholarship Applications" sequence="5" value="scholarship_applications"/>
+                <element inactive_on_update="false" label="Results" sequence="4" value="results"/>
+                <element inactive_on_update="false" label="Fee Deadline" sequence="2" value="Fee Deadline"/>
+                <element inactive_on_update="false" label="Academic Milestone" sequence="0" value="Academic Milestone"/>
+                <element inactive_on_update="false" label="Semester Registration" sequence="7" value="semester_registration"/>
+                <element inactive_on_update="false" label="Hostel Allocation" sequence="6" value="hostel_allocation"/>
+            </choice>
+        </element>
+        <element choice="1" label="Season Pulse Tag" max_length="40" name="season_pulse_tag" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Low Load" value="Low Load"/>
+                <element inactive_on_update="false" label="High Load" value="High Load"/>
+                <element inactive_on_update="false" label="Moderate Load" value="Moderate Load"/>
+            </choice>
+        </element>
+        <element choice="1" label="Preparation Status" mandatory="true" max_length="40" name="preparation_status" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Completed" sequence="3" value="completed"/>
+                <element inactive_on_update="false" label="Ready" sequence="2" value="ready"/>
+                <element inactive_on_update="false" label="In Preparation" sequence="1" value="in_preparation"/>
+                <element inactive_on_update="false" label="Planned" sequence="0" value="planned"/>
+                <element inactive_on_update="false" label="Cancelled" sequence="4" value="cancelled"/>
+            </choice>
+        </element>
+        <element label="End Date" max_length="40" name="end_date" type="glide_date"/>
+        <element attributes="ignore_filter_on_new=true" default="javascript:global.getNextObjNumberPadded();" label="Number" max_length="40" name="number" type="string"/>
+        <element label="Academic Year" mandatory="true" max_length="20" name="academic_year" type="string"/>
+        <element label="Event Title" max_length="150" name="event_title" type="string_full_utf8"/>
+        <element label="Start Date" max_length="40" name="start_date" type="glide_date"/>
+    </element>
+</database>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element attributes="enforce_dot_walk_cross_scope_access=true" audit="true" db_object_id="8b5efb1eb1b813107f449c6b4d3c88e7" label="Attendance Record" max_length="40" name="x_snc_campuspulse_attendance_record" type="collection">
+        <element label="Attended Classes" mandatory="true" max_length="40" name="attended_classes" type="integer"/>
+        <element label="Subject Name" mandatory="true" max_length="120" name="subject_name" type="string"/>
+        <element label="Academic Year" max_length="20" name="academic_year" type="string"/>
+        <element label="Semester" mandatory="true" max_length="40" name="semester" type="integer"/>
+        <element label="Subject Code" mandatory="true" max_length="30" name="subject_code" type="string"/>
+        <element label="Student" mandatory="true" max_length="32" name="student" reference="x_snc_campuspulse_student_profile" type="reference"/>
+        <element label="Total Classes" mandatory="true" max_length="40" name="total_classes" type="integer"/>
+        <element label="Attendance Percentage" mandatory="true" max_length="20" name="attendance_percentage" type="decimal"/>
+        <index name="index">
+            <element name="student"/>
+        </index>
+    </element>
+</database>
