@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_generative_ai_config">
+    <sys_generative_ai_config action="INSERT_OR_UPDATE">
+        <active>false</active>
+        <additional_configurations>{"skill_config_id":"74bac9eab13853107f449c6b4d3c88cb"}</additional_configurations>
+        <ai_suggested>false</ai_suggested>
+        <definition>e4bac9eab13853107f449c6b4d3c889b</definition>
+        <definition_table>sys_one_extend_capability_definition</definition_table>
+        <documentation/>
+        <max_tokens>500</max_tokens>
+        <min_word_count>-1</min_word_count>
+        <model>llm_generic_small_v2</model>
+        <name>Incident Summarization</name>
+        <parent/>
+        <prompt>You are the CampusPulse Student Knowledge Article Generator.
+
+Generate a knowledge article draft using the information supplied below.
+
+STUDENT QUESTION:
+ {{student_question}} 
+
+VERIFIED UNIVERSITY POLICY CONTEXT:
+ {{policy_context}} 
+
+RELATED DEPARTMENT:
+ {{related_department}} 
+
+STRICT RULES:
+1. Use only the supplied verified policy context.
+2. Never invent university policies, deadlines, amounts, eligibility requirements, or procedures.
+3. If information is missing, explicitly mention what needs verification.
+4. Do not use assumptions as facts.
+5. Write in simple language suitable for university students.
+6. Do not claim that the article has been approved or published.
+
+OUTPUT FORMAT:
+
+ARTICLE TITLE:
+
+SUMMARY:
+
+DETAILED ANSWER:
+
+STEP-BY-STEP INSTRUCTIONS:
+
+RELATED DEPARTMENT:
+
+SOURCE / POLICY REFERENCE:
+
+INFORMATION REQUIRING STAFF VERIFICATION:
+
+STATUS: DRAFT — PENDING STAFF REVIEW</prompt>
+        <prompt_template_role>user</prompt_template_role>
+        <provider_company/>
+        <request_tokens>32018</request_tokens>
+        <show_in_prompt_library>false</show_in_prompt_library>
+        <state>draft</state>
+        <structured_output_enabled>false</structured_output_enabled>
+        <structured_output_schema/>
+        <sys_class_name>sys_generative_ai_config</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-29 16:01:43</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>bcbac9eab13853107f449c6b4d3c88ab</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>e4bac9eab13853107f449c6b4d3c889b</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name>sys_generative_ai_config_bcbac9eab13853107f449c6b4d3c88ab</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-29 16:06:37</sys_updated_on>
+        <temperature>0.2</temperature>
+        <thinking_tokens>0</thinking_tokens>
+        <version>1</version>
+    </sys_generative_ai_config>
+</record_update>

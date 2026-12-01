@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_documentation element="season_pulse_tag" label="Season Pulse Tag" language="en" table="x_snc_campuspulse_academic_calendar">
+        <sys_documentation action="INSERT_OR_UPDATE">
+            <element>season_pulse_tag</element>
+            <help/>
+            <hint/>
+            <label>Season Pulse Tag</label>
+            <language>en</language>
+            <name>x_snc_campuspulse_academic_calendar</name>
+            <plural>Season Pulse Tags</plural>
+            <sys_class_name>sys_documentation</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-29 13:15:57</sys_created_on>
+            <sys_id>e4c4e8aeb1f053107f449c6b4d3c88d8</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>Season Pulse Tag</sys_name>
+            <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+            <sys_update_name>sys_documentation_x_snc_campuspulse_academic_calendar_season_pulse_tag_en</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-29 13:15:57</sys_updated_on>
+            <url/>
+            <url_target/>
+        </sys_documentation>
+    </sys_documentation>
+</record_update>

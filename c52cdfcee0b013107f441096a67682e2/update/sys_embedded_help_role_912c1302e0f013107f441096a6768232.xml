@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_embedded_help_role">
+    <sys_embedded_help_role action="INSERT_OR_UPDATE">
+        <order>1000</order>
+        <role display_value="x_snc_campuspulse.user" name="x_snc_campuspulse.user">9d2c1302e0f013107f441096a676822d</role>
+        <sys_class_name>sys_embedded_help_role</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-28 13:20:13</sys_created_on>
+        <sys_id>912c1302e0f013107f441096a6768232</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>9d2c1302e0f013107f441096a676822d</sys_name>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name>sys_embedded_help_role_912c1302e0f013107f441096a6768232</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-28 13:20:13</sys_updated_on>
+    </sys_embedded_help_role>
+</record_update>
