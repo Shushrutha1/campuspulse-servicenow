@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_page">
+    <sp_page action="DELETE">
+        <category>custom</category>
+        <css/>
+        <draft>false</draft>
+        <dynamic_title_structure/>
+        <human_readable_url_structure/>
+        <id>cp_guardian</id>
+        <internal>false</internal>
+        <omit_watcher>false</omit_watcher>
+        <public>false</public>
+        <roles/>
+        <seo_script/>
+        <short_description>Student Data Protection &amp; Security Monitoring</short_description>
+        <sys_class_name>sp_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 16:06:19</sys_created_on>
+        <sys_id>9f7b24f9394d13107f443d7230a2c5d3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>cp_guardian</sys_name>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name>sp_page_9f7b24f9394d13107f443d7230a2c5d3</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 16:06:19</sys_updated_on>
+        <title>CampusPulse Guardian</title>
+        <use_seo_script>false</use_seo_script>
+    </sp_page>
+    <sys_translated_text action="DELETE" query="documentkey=9f7b24f9394d13107f443d7230a2c5d3"/>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</application>
+        <file_path/>
+        <instance_id>ed05706197b0175007d2fd81c153af55</instance_id>
+        <instance_name>sya-nov-3729-0001</instance_name>
+        <name>sp_page_9f7b24f9394d13107f443d7230a2c5d3</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_page"><sp_page action="INSERT_OR_UPDATE"><category>custom</category><css/><draft>false</draft><dynamic_title_structure/><human_readable_url_structure/><id>cp_guardian</id><internal>false</internal><omit_watcher>false</omit_watcher><public>false</public><roles/><seo_script/><short_description>Student Data Protection &amp; Security Monitoring</short_description><sys_class_name>sp_page</sys_class_name><sys_created_by>admin</sys_created_by><sys_created_on>2026-12-09 16:06:19</sys_created_on><sys_id>9f7b24f9394d13107f443d7230a2c5d3</sys_id><sys_mod_count>0</sys_mod_count><sys_name>cp_guardian</sys_name><sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package><sys_policy/><sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope><sys_update_name>sp_page_9f7b24f9394d13107f443d7230a2c5d3</sys_update_name><sys_updated_by>admin</sys_updated_by><sys_updated_on>2026-12-09 16:06:19</sys_updated_on><title>CampusPulse Guardian</title><use_seo_script>false</use_seo_script></sp_page><sys_translated_text action="delete_multiple" query="documentkey=9f7b24f9394d13107f443d7230a2c5d3"/></record_update>]]></payload>
+        <payload_hash>1541784585</payload_hash>
+        <record_name>cp_guardian</record_name>
+        <reverted_from/>
+        <source>d8d2624b21b453107f4411abf388bd9c</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 16:06:20</sys_created_on>
+        <sys_id>82ab2cf9394d13107f443d7230a2c589</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a25b8e44d20000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 16:06:20</sys_updated_on>
+        <type>Page</type>
+        <update_guid>82ab2cf9484d1310eb912d7cefb15288</update_guid>
+        <update_guid_history>82ab2cf9484d1310eb912d7cefb15288:1541784585</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="cp_guardian">3b8da0fd394d13107f443d7230a2c577</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 16:14:40</sys_created_on>
+        <sys_db_object display_value="" name="sp_page">sp_page</sys_db_object>
+        <sys_id>0613f1fb3b6d47d3a96ca48c2911bdb1</sys_id>
+        <sys_metadata>9f7b24f9394d13107f443d7230a2c5d3</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>cp_guardian</sys_name>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_scope_delete display_value="">40c9ef549417491c9b4d90e44b68a784</sys_scope_delete>
+        <sys_update_name>sp_page_9f7b24f9394d13107f443d7230a2c5d3</sys_update_name>
+        <sys_update_version display_value="sp_page_9f7b24f9394d13107f443d7230a2c5d3">82ab2cf9394d13107f443d7230a2c589</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 16:14:40</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

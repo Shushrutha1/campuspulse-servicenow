@@ -1,0 +1,1432 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_hub_flow">
+    <sys_hub_flow action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <active>true</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes>browserActivatedIn=chrome,integrationActivatedIn=standalone,labelCacheCleanUpExecuted=true,timeFromCreateToActivate=67383000,viewActivatedIn=naturalLanguage</attributes>
+        <authored_on_release_version>29000</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <copied_from/>
+        <copied_from_name/>
+        <description>Automatically manages assignment of Journey Tasks to appropriate CampusPulse teams and staff.</description>
+        <display_name_after_preview/>
+        <flow_priority>MEDIUM</flow_priority>
+        <generation_source/>
+        <internal_name>campuspulse__journey_task_assignment_automation</internal_name>
+        <label_cache>[{"name":"Created_1.current.parent_case.case_type","label":"Trigger - Record Created➛Journey Task Record➛Parent Case➛Case Type","reference":"","reference_display":"Case Type","type":"choice","base_type":"choice","parent_table_name":"x_snc_campuspulse_student_journey_case","column_name":"case_type","choices":[{"label":"-- None --","sequence":-1.0,"used":false,"reference":false,"image":"","rawLabel":"-- None --","selected":false,"missing":false,"value":""},{"sequence":0.0,"used":false,"label":"Admission","reference":false,"image":"","rawLabel":"Admission","selected":false,"missing":false,"value":"admission","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Admission"}}},{"sequence":1.0,"used":false,"label":"Examination","reference":false,"image":"","rawLabel":"Examination","selected":false,"missing":false,"value":"examination","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Examination"}}},{"sequence":2.0,"used":false,"label":"Certificate","reference":false,"image":"","rawLabel":"Certificate","selected":false,"missing":false,"value":"certificate","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Certificate"}}},{"sequence":3.0,"used":false,"label":"Fee","reference":false,"image":"","rawLabel":"Fee","selected":false,"missing":false,"value":"fee","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Fee"}}},{"sequence":4.0,"used":false,"label":"Hostel","reference":false,"image":"","rawLabel":"Hostel","selected":false,"missing":false,"value":"hostel","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Hostel"}}},{"sequence":5.0,"used":false,"label":"Complaint","reference":false,"image":"","rawLabel":"Complaint","selected":false,"missing":false,"value":"complaint","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Complaint"}}},{"sequence":6.0,"used":false,"label":"General Enquiry","reference":false,"image":"","rawLabel":"General Enquiry","selected":false,"missing":false,"value":"general_enquiry","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"General Enquiry"}}}],"usedInstances":{}},{"name":"Created_1.current.task_status","label":"Trigger - Record Created➛Journey Task Record➛Task Status","reference":"","reference_display":"Task Status","type":"choice","base_type":"choice","parent_table_name":"x_snc_campuspulse_journey_task","column_name":"task_status","choices":[{"label":"-- None --","sequence":-1.0,"used":false,"reference":false,"image":"","rawLabel":"-- None --","selected":false,"missing":false,"value":""},{"sequence":-1.0,"used":false,"label":"Cancelled","reference":false,"image":"","rawLabel":"Cancelled","selected":false,"missing":false,"value":"cancelled","parameters":{"name":"x_snc_campuspulse_journey_task","dependent_values":[""],"dependent_values_map":{"":"Cancelled"}}},{"sequence":-1.0,"used":false,"label":"Completed","reference":false,"image":"","rawLabel":"Completed","selected":false,"missing":false,"value":"completed","parameters":{"name":"x_snc_campuspulse_journey_task","dependent_values":[""],"dependent_values_map":{"":"Completed"}}},{"sequence":-1.0,"used":false,"label":"On Hold","reference":false,"image":"","rawLabel":"On Hold","selected":false,"missing":false,"value":"on_hold","parameters":{"name":"x_snc_campuspulse_journey_task","dependent_values":[""],"dependent_values_map":{"":"On Hold"}}},{"sequence":-1.0,"used":false,"label":"Open","reference":false,"image":"","rawLabel":"Open","selected":false,"missing":false,"value":"open","parameters":{"name":"x_snc_campuspulse_journey_task","dependent_values":[""],"dependent_values_map":{"":"Open"}}},{"sequence":-1.0,"used":false,"label":"Pending","reference":false,"image":"","rawLabel":"Pending","selected":false,"missing":false,"value":"pending","parameters":{"name":"x_snc_campuspulse_journey_task","dependent_values":[""],"dependent_values_map":{"":"Pending"}}},{"sequence":-1.0,"used":false,"label":"Work in Progress","reference":false,"image":"","rawLabel":"Work in Progress","selected":false,"missing":false,"value":"work_in_progress","parameters":{"name":"x_snc_campuspulse_journey_task","dependent_values":[""],"dependent_values_map":{"":"Work in Progress"}}}],"usedInstances":{"2fd56669-a7a2-4310-8078-0d3054062147":["task_status"]}},{"name":"Created_1.current.assignment_group","label":"Trigger - Record Created➛Journey Task Record➛Assignment Group","reference":"sys_user_group","reference_display":"Group","type":"reference","base_type":"reference","parent_table_name":"x_snc_campuspulse_journey_task","column_name":"assignment_group","usedInstances":{"2fd56669-a7a2-4310-8078-0d3054062147":["assignment_group"]}},{"name":"Created_1.current.assigned_to","label":"Trigger - Record Created➛Journey Task Record➛Assigned To","reference":"sys_user","reference_display":"User","type":"reference","base_type":"reference","parent_table_name":"x_snc_campuspulse_journey_task","column_name":"assigned_to","usedInstances":{"2fd56669-a7a2-4310-8078-0d3054062147":["assigned_to"]}},{"name":"Created_1.current","label":"Trigger - Record Created➛Journey Task Record","reference":"x_snc_campuspulse_journey_task","reference_display":"Journey Task","type":"reference","base_type":"reference","usedInstances":{"2fd56669-a7a2-4310-8078-0d3054062147":["record","assignment_group"],"12e65f1d-da2c-4fde-979c-cddb8b924525":["record"],"fabe8e75-d2fe-4d58-b7b2-f8823cfa1b7e":["record"],"aa95259c-9828-460e-92e3-526ba51a57ef":["record"],"fd2a86ed-6efe-4f12-a61a-7a2e354f8381":["record"],"aa8a51f3-205c-4925-8706-88682be80631":["record"],"3194863f-5265-49d5-9374-96924990bbc1":["record"],"7af69866-e64c-4d2c-a1b4-0ef023720fc0":["record"],"aa22afcc-5f2a-4d30-9afc-df2451769d2f":["record"]},"attributes":{}},{"name":"Created_1.current.parent_case.sys_id","label":"Trigger - Record Created➛Journey Task Record➛Parent Case➛Sys ID","reference":"","reference_display":"Sys ID","type":"GUID","base_type":"GUID","parent_table_name":"x_snc_campuspulse_student_journey_case","column_name":"sys_id","usedInstances":{"20ee0d81-2a27-46e4-9c02-be864c2d7508":[null],"da5900de-1800-4cf9-833b-d4cf4ebd69b1":[null]}},{"name":"20ee0d81-2a27-46e4-9c02-be864c2d7508.Records","label":"1 - Look Up Records➛Student Journey Case Records","reference":"x_snc_campuspulse_student_journey_case","reference_display":"Student Journey Case","type":"records","base_type":"records","usedInstances":{},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"da5900de-1800-4cf9-833b-d4cf4ebd69b1.Record.case_type","label":"1 - Look Up Record➛Student Journey Case Record➛Case Type","reference":"","reference_display":"Case Type","type":"choice","base_type":"choice","parent_table_name":"x_snc_campuspulse_student_journey_case","column_name":"case_type","choices":[{"label":"-- None --","sequence":-1.0,"used":false,"reference":false,"image":"","rawLabel":"-- None --","selected":false,"missing":false,"value":""},{"sequence":0.0,"used":false,"label":"Admission","reference":false,"image":"","rawLabel":"Admission","selected":false,"missing":false,"value":"admission","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Admission"}}},{"sequence":1.0,"used":false,"label":"Examination","reference":false,"image":"","rawLabel":"Examination","selected":false,"missing":false,"value":"examination","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Examination"}}},{"sequence":2.0,"used":false,"label":"Certificate","reference":false,"image":"","rawLabel":"Certificate","selected":false,"missing":false,"value":"certificate","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Certificate"}}},{"sequence":3.0,"used":false,"label":"Fee","reference":false,"image":"","rawLabel":"Fee","selected":false,"missing":false,"value":"fee","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Fee"}}},{"sequence":4.0,"used":false,"label":"Hostel","reference":false,"image":"","rawLabel":"Hostel","selected":false,"missing":false,"value":"hostel","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Hostel"}}},{"sequence":5.0,"used":false,"label":"Complaint","reference":false,"image":"","rawLabel":"Complaint","selected":false,"missing":false,"value":"complaint","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Complaint"}}},{"sequence":6.0,"used":false,"label":"General Enquiry","reference":false,"image":"","rawLabel":"General Enquiry","selected":false,"missing":false,"value":"general_enquiry","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"General Enquiry"}}}],"usedInstances":{"6d1ff826-4ba8-4de6-95f2-bfe677620bcd":["condition"],"e49594f1-09d6-42ca-a8a4-866569597a33":["condition"],"faff7331-a7dd-4530-bd08-9a1c9ea27ac3":["condition"],"bb696fe6-9895-44ec-942d-c4500277a0b6":["condition"],"b5bd5b63-2f13-4ea3-897a-525a230049c9":["condition"],"38b1307c-36af-42e2-8227-8e869c0dbe08":["condition"],"09cc3da4-7a17-4de3-87c8-521a366ff185":["condition"]}}]</label_cache>
+        <master_snapshot>681af6972d3413107f448b366c3372dd</master_snapshot>
+        <master_snapshot_digest/>
+        <name>CampusPulse – Journey Task Assignment Automation</name>
+        <natlang/>
+        <outputs/>
+        <pre_compiled>false</pre_compiled>
+        <remote_trigger_id>b41a3a972d3413107f448b366c337263</remote_trigger_id>
+        <run_as>user</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <show_draft_actions>false</show_draft_actions>
+        <show_triggered_flows>false</show_triggered_flows>
+        <status>draft</status>
+        <substatus/>
+        <sys_class_name>sys_hub_flow</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 13:20:41</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>dd09fe0b217853107f4411abf388bdd9</sys_id>
+        <sys_mod_count>84</sys_mod_count>
+        <sys_name>CampusPulse – Journey Task Assignment Automation</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name>sys_hub_flow_dd09fe0b217853107f4411abf388bdd9</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <type>flow</type>
+        <updation_source/>
+        <version>2</version>
+        <version_record>6933379f2d7053107f448b366c3372e7</version_record>
+    </sys_hub_flow>
+    <sys_translated_text action="delete_multiple" query="documentkey=dd09fe0b217853107f4411abf388bdd9"/>
+    <sys_variable_value action="delete_multiple" query="document_key=dd09fe0b217853107f4411abf388bdd9"/>
+    <sys_flow_record_trigger action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <condition table="x_snc_campuspulse_journey_task">^EQ<item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
+        </condition>
+        <name/>
+        <on_delete>false</on_delete>
+        <on_insert>true</on_insert>
+        <on_update>false</on_update>
+        <published_version/>
+        <run_flow_in>background</run_flow_in>
+        <run_on_extended>false</run_on_extended>
+        <run_when_setting>both</run_when_setting>
+        <run_when_user_list/>
+        <run_when_user_setting>any</run_when_user_setting>
+        <sys_class_name>sys_flow_record_trigger</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:46</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>b41a3a972d3413107f448b366c337263</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_overrides/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:46</sys_updated_on>
+        <table>x_snc_campuspulse_journey_task</table>
+        <trigger_definition/>
+    </sys_flow_record_trigger>
+    <sys_trigger_runner_mapping action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <data>{"run_flow_in":"background","run_when_user_list":[],"run_when_setting":"both","run_when_user_setting":"any","run_on_extended":"false"}</data>
+        <identifier>dd09fe0b217853107f4411abf388bdd9</identifier>
+        <identifier_type>flow</identifier_type>
+        <runner>FDTriggerRunner</runner>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:46</sys_created_on>
+        <sys_id>b81a3a972d3413107f448b366c337264</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:46</sys_updated_on>
+        <trigger display_value="">b41a3a972d3413107f448b366c337263</trigger>
+    </sys_trigger_runner_mapping>
+    <sys_trigger_runner_mapping action="delete_multiple" query="identifier=dd09fe0b217853107f4411abf388bdd9^sys_idNOT INb81a3a972d3413107f448b366c337264"/>
+    <sys_hub_flow_stage action="delete_multiple" query="flow=dd09fe0b217853107f4411abf388bdd9"/>
+    <sys_flow_cat_variable_model action="delete_multiple" query="id=dd09fe0b217853107f4411abf388bdd9^sys_idNOT INd509fe0b217853107f4411abf388bddd"/>
+    <sys_flow_cat_variable_model action="INSERT_OR_UPDATE">
+        <id>dd09fe0b217853107f4411abf388bdd9</id>
+        <name>CampusPulse – Journey Task Assignment Automation</name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 13:20:41</sys_created_on>
+        <sys_id>d509fe0b217853107f4411abf388bddd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 13:20:41</sys_updated_on>
+    </sys_flow_cat_variable_model>
+    <sys_flow_cat_variable action="delete_multiple" query="flow_catalog_model=d509fe0b217853107f4411abf388bddd"/>
+    <sys_hub_flow_input action="delete_multiple" query="model=dd09fe0b217853107f4411abf388bdd9^sys_idNOT IN4d7a320f217853107f4411abf388bdac,817a720f217853107f4411abf388bd02"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id,uiTypeLabel=Document ID</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent>table_name</dependent>
+        <dependent_on_field>table_name</dependent_on_field>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>current</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">document_id</internal_type>
+        <label>Record</label>
+        <mandatory>true</mandatory>
+        <max_length>200</max_length>
+        <model display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</model>
+        <model_id>dd09fe0b217853107f4411abf388bdd9</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_dd09fe0b217853107f4411abf388bdd9</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 13:26:56</sys_created_on>
+        <sys_id>4d7a320f217853107f4411abf388bdac</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 16:12:23</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>true</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=4d7a320f217853107f4411abf388bdac"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name,uiTypeLabel=Table Name</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>table_name</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">table_name</internal_type>
+        <label>Table Name</label>
+        <mandatory>false</mandatory>
+        <max_length>200</max_length>
+        <model display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</model>
+        <model_id>dd09fe0b217853107f4411abf388bdd9</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_dd09fe0b217853107f4411abf388bdd9</name>
+        <next_element/>
+        <order>101</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 13:26:57</sys_created_on>
+        <sys_id>817a720f217853107f4411abf388bd02</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 16:12:23</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=817a720f217853107f4411abf388bd02"/>
+    <sys_hub_flow_output action="delete_multiple" query="model=dd09fe0b217853107f4411abf388bdd9"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=dd09fe0b217853107f4411abf388bdd9"/>
+    <sys_hub_trigger_instance_v2 action="delete_multiple" query="flow=dd09fe0b217853107f4411abf388bdd9^sys_idNOT IN387afa8b217853107f4411abf388bd80"/>
+    <sys_hub_trigger_instance_v2 action="INSERT_OR_UPDATE">
+        <comment/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <generation_source/>
+        <name>Created</name>
+        <published_version/>
+        <remote_sys_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 13:26:55</sys_created_on>
+        <sys_id>387afa8b217853107f4411abf388bd80</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 16:43:05</sys_updated_on>
+        <trigger_definition display_value="Created">798916a0c31322002841b63b12d3ae7c</trigger_definition>
+        <trigger_inputs>H4sIAAAAAAAA/9VYW2/bNhT+K4KeNsAFdPElzluXpFiGrsFsd3sIMoESSVsrTbkipcQt8t93qIst6+LYkdw6LwFE0uR3Pn7nO4e5/64z5BKmX+oz5DKi93SfSxJyxGbrFYFhqYYdjpZqbok4RjII1/qlDCPS02kYLGdkuWJIwmKKmIDBIMQk1C/Nnh4jFpHpWtxi2Al+n2yT7aln0/D95AjuOR5ariKximAP578gCjlZOxKJL7AQ+wKOWP+drf8jndVm6ay38BkOCdcv7x96+gqFcIpUCL6XpnwFw6MeGlvE8GzTtizDsC76pju0XdPCNiKGARuWKSnBljXMbGMmT5JwTPCGjgppIUH4jrP1ZsUCOE8JWqIn4X+D3S8MtY4SwO6RdG7z6WR0pMPeIvA9creSfsDTkRRnOhmwaMk/pfgVkYSiiMmcSBiJgG1MVgqyApEhotNF8DjJD/zg8yS6bJIFHmKbLyRl6LuRJEIRTn0G1DspNwLuKUE/ubm6m1w7/7yfXf1+M3EmN9PZ5PZqdnOtPydxOV8jtWOKMMPipOE8b27/g0+YukAeLV1A09OFF/or+d6TfpyL77m3FfRVwLGfsFIRtZdPiV1R59HvU7VhNOraK5yYa/vfm7+qAk4Hj9PtcIgQJqhBty4t6LYYeQ00WUNCMbp9Cs5GDpFw3zB+kogzb3qthpcBJux6u50Ok/M5qNrnq0gqth4Rl8KRgYMwdgo8qqWA6SVRp7E9v6jgMOLwA2dzH1UdJ7Rt+PvoC4B7D1k4JV+jlPR3YEk0pyo5AZbTj9kJk4hrAdwj/NG8KASmpJbbHL1donlGMGzIiCcLmqCfRfHrT18In88LQTRhSBiqQNicDlLT8oBTKKIllocuU7x6JXGJ21KqH53npkmpS6hljFSWm4btUtMYGQNEsW0YnlXI8yqYRpSyJJiT5Ptx2S4SqbIDlFimOANvFHPlIBnFuxrMSVASyUzlqhtoZkfQLAWtZI72Ue64kWU6fL2rzn2hddwZIBwj+AU+1CQP9EfKgkcw5vbe6CLvyzwMIo7L7qSO0HyubVdov2R0/no6n6RBSPbj2V1xTg65vZRc1oivO/BGm5rumPSJAZZogxu6g/HY9ZBF6Wg4IpZZ8sYtjFpsb8ITXxBfXKfeJn+sFU5cp7cjnLEFwIpLHg2wvT9mwqx1x3Tubfjg44JwB6CGDlNOV7HDOfMxyee6zfbK0fE2v9tmPL0YewNzNPJG8OKBjKd94iKzbw3QeDS0LwaljK9A2QdT1jDzQ95BYi0SIA1u8DmdOq+H/SllK4iUqhy1ruEcmt5kC5SeWSic6pa0xGOCUPsU8He323XalEA9TN7GJyrmh4BS1679UFRuIBeV5gKQ/AbjO0hUy9rA2dm9zkqKindjbf06I/2LwZja9X5Ex3V+tAXTDPPse5ED8yduzMS6puRQ/ce1adTYRbxCwiWZFNuLPf1PV6SYnZNinY4Uu3XPledi45P0NWDfUL1LmpAOi56CQJyAFr38OtBgQoMzNZ9q2X8wCdbctSYXBBhm0GvD+ZoC09bE99SYKrKNvn8qrrS3r5Q+GNay1uz8qlpJN92+rQkeocHAbui0x+W3dR2gF/CefY07OmfiuhTcW+iO27e8Z22pK0h2VxEHFrFOo66vZO2irq1lL0Xdvkrt+89ADYozrT8P/wP3ohm14x8AAA==</trigger_inputs>
+        <trigger_outputs/>
+        <trigger_type>record_create</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance_v2>
+    <sys_hub_action_instance_v2 action="delete_multiple" query="flow=dd09fe0b217853107f4411abf388bdd9^sys_idNOT IN78280bc721f853107f4411abf388bd98,f1e61fc3217c53107f4411abf388bda9,66f79b47217c53107f4411abf388bd6c,15c81f87217c53107f4411abf388bd49,a6f9174b217c53107f4411abf388bd61,86ad930321bc53107f4411abf388bd52,6f4e974321bc53107f4411abf388bd86,edbd6bd32d7053107f448b366c33724e"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <generation_source/>
+        <order>3</order>
+        <parent_ui_id>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 14:26:44</sys_created_on>
+        <sys_id>78280bc721f853107f4411abf388bd98</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>fabe8e75-d2fe-4d58-b7b2-f8823cfa1b7e</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXWvbMBT9K0HPJtix66V5KwuFDdZCV/rSFCNL16k2Wfb0kTYL+e+7suU07boulMI2mN9079W551wdWdcbIjiZkQx4nBwnOUuTNJ3E8WSaJWWelsmEpxQgIRFRtAas1MAazXG9otL5wGbzXgO1wItkzJzWoOx2i3kuTCvp+iqUYYTdCskxT2bXNxFpqUZEC5rMNk9Sdt1CIWkJEjfOG+ZqBB19mCPGoWyH3RcD3af0fQ9c84BeCB/ElOeTxBGBewuKA7arqDQQkZoqTm2j12RmtcMAqubnSq53FbdC2V5pTe+N+I74WezrKkBpLExhtyzChIbhNILBeWtFo/qIpaUcJtdIV6uzXoKfLVTUSbs3W2cQD1pP2ZPoGVafb5u7i6HfqVCdusBWNozK3Ypaq0XpLBh/HCChG0pN21aoZdHqZiW6zUilHi8lLsaVbO6wpxFLNabM8x7jgOj4FOPzLnxFtfAiPiEMbt524otvzvftZQTCRae5E1x0B4WlhmnR2hMEXkGguY2CXcujlwzAjh/Oew/zwbL3hVGsYLRunWkdAhdfGqcVrAtLzdefvfuxz44u++zrfHzpmYzOeiaHqni0+ReqgpMfxYKRj97MyNM/ZOTA6B9z8u/8G09e/IHtnXRnWbPnXWo8n07TUjeuXbg4TvlmMXh2QWYLcsJrgXWNMqNLoPWCRIseoMtyCnmVTfIyKbOjNInfVVl2zPIy4ymbTid5V27WBv+JB9Y/87//a3m+8vZCjawtjHp90cHnOACcCpDcPHOww/UNDYpVaLB7i97sDid53H3/n6Q3fJJufgA/8TGHQwkAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=78280bc721f853107f4411abf388bd98"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <generation_source/>
+        <order>5</order>
+        <parent_ui_id>e49594f1-09d6-42ca-a8a4-866569597a33</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 15:31:14</sys_created_on>
+        <sys_id>f1e61fc3217c53107f4411abf388bda9</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>aa95259c-9828-460e-92e3-526ba51a57ef</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXU/bMBT9K5WfoyppQil9Q+uQNmkgMcQLRZZj3xRvjpP5o7Sr+t93nY9SGGMVQtomLW++9/rcc66P45sNkYJMSQYiTk6SMU+TNB3F8WiSJfk4zZORSBlAQiKiWQlYaYBXRuB6yZQPgc3mnQHmQNBkyL0xoN12i3khba3Y+rorwwi/k0pgnkxvbiNSM4OIDgyZbp6k3LoGqlgOCjfOKu5LBB18mCHGoWz73Zc93af0Qw9ciw6dyhDEVOCTxBGBlQMtANsVTFmISMm0YK4yazJ1xmMAVYsLrda7ijupXau0ZCsrvyN+Foe6AlAa76awW9JuQv1wKsnhonay0m3EsVz1k6uUL/V5KyHMFgrmldubrbeIB3WgHEi0DIvPd9X9Zd/vTOpGXcdWVZyp3Yo5Z2TuHdhwHKCgGUrJ6lrqBa1NtZTNZqRSDhcKF8NCVffY08qFHjIeeA9xQGx4hvFZE75mRgYRnxAGN28b8fSbD31bGR1h2mhuBNPmoLDUciNrd4rAS+hobqPOrvnRSwbgJw/nvYf5YNkVtZpTzsra29ojMP1SeaNhTR2zX3/27sc2O7hqs6/z8VVgMjhvmRyq4tHmX6jqnPwo1hn56M2MPPlDRu4Y/WNO/p1/49GLP7C9k24sa/e8y2zg02hamMrXcx/HqdjMe8/OyXRO3q9YKTULSgZXwMo5ieYtQpPOx/FxPhmN8yTPjtIkPi6y7ISP80ykfDJJi6bcri3+FA+sf+aH//cSfeX9hRJpOxi0AqODT7IHOJOghH3maPsL3DWgy67B7jV6s1ucjOPm+/8oveGjdPsD5MkHq0UJAAA=</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=f1e61fc3217c53107f4411abf388bda9"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <generation_source/>
+        <order>7</order>
+        <parent_ui_id>faff7331-a7dd-4530-bd08-9a1c9ea27ac3</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 15:35:56</sys_created_on>
+        <sys_id>66f79b47217c53107f4411abf388bd6c</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>fd2a86ed-6efe-4f12-a61a-7a2e354f8381</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXU/bMBT9K5WfoyppQlv6Ng0hbdJAYogXiizHvi3eHCfzR6Gr+t93nTilMMYqhLRNWt58P8+59zi+3hApyIwUINLsOBvzPMvzUZqOpkVWjvMyG4mcAWQkIZpVgJEGeG0EnldM+WDYbN4bYA4EzYbcGwPabbfoF9I2iq2vYhha+K1UAv1kdn2TkIYZrOjAkNnmicutG6CKlaAw8aTmvsKigw8nWONQtH32RQ/3KfzQA88iVqcyGNEV8GRpQuDegRaA7RZMWUhIxbRgrjZrMnPGowFZi3Ot1ruIW6ldx7Ri91Z+x/pFGuIWgNR4nMLuSOOE+uHUksN542StO4tjpeonVytf6bOOQpgtLJhXbm+23mI9aALkAKJDuPh8W99d9P1OpW7ZRbSq5kztTsw5I0vvwIZ1gIJ2KBVrGqmXtDH1SrbJCKUaLhUehgtV32FPK5d6yHjAPcQBseEp2k9a8xUzMpD4hGUweduSp9986NvRiIBpy7klTNtFYajlRjbuHRZeQYS5TaJcy6OXBMCPH/a9V/NBsvfUak45qxpvG4+F6ZfaGw1r6pj9+rN2P3bewWXnfZ2OLwOSwVmH5FAWj5J/wSoq+ZEtCvnozYQ8/UNCjoj+MSX/Tr/p6MUf2N6mW8naPe0yG/C0nJam9s3cp2kuNvNes3MymxMcEMM5DS6BVXOSzLvs1pVNR5MJH43LrCyO8iydLIrimI/LQuR8Op2UbbhdW/whHhj/zM/+7wT5ynsLFUJ2MOjIJQdvsC9wKkEJ+8xK+4sbG9BVbLB7hd7s9mbjtP3+P0Zv+Bjd/AAP6p4FPQkAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=66f79b47217c53107f4411abf388bd6c"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <generation_source/>
+        <order>9</order>
+        <parent_ui_id>bb696fe6-9895-44ec-942d-c4500277a0b6</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 15:39:24</sys_created_on>
+        <sys_id>15c81f87217c53107f4411abf388bd49</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>aa8a51f3-205c-4925-8706-88682be80631</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXU/bMBT9K5Wfoypp0lL6hlYhbdJAAsQLQZZj3xZvTuL5o9BV/e+7zkcpjLEKIW2Tljffe33uOdfH8c2GSEFmJAMRJ8fJhKdJmo7ieDTNkmKSFslIpAwgIRGpWAlYaYDXRuB6xZQPgc3mgwHmQNBkyL0xULntFvNCWq3Y+rorwwi/k0pgnsxubiOimUFEB4bMNs9Sbq2BKlaAwo3zmvsSQQcf54hxKNt+90VP9zn90APXokOnMgQxFfgkcUTgwUElANstmLIQkZJVgrnarMnMGY8BVC3OK7XeVdzJyrVKS/Zg5XfEz+JQtwCUxrsp7Ja0m1A/nFpyONdO1lUbcaxQ/eRq5cvqrJUQZgsL5pXbm623iAc6UA4kWoaLy7v6/qLvdyqrRl3HVtWcqd2KOWdk4R3YcBygoBlKybSW1ZJqU69ksxmplMOlwsVwoep77GnlshoyHngPcUBseIrxeRO+ZkYGEZ8RBjdvG/H0mw99WxkdYdpobgTT5qCw1HIjtTtB4BV0NLdRZ9di/JoB+PHjee9hPlr2gdqKU85K7a32CEy/1N5UsKaO2a8/e/dTmx1ctdm3+fgqMBmctUwOVfFk8y9UdU5+EuuMPH43I0//kJE7Rv+Yk3/n33j06g9s76Qby9o97zIb+DSalqb2OvdxnIpN3ns2J7OcXDofyAwuvda1cYMrYGWeu5xEeQvUVI3Y+KjIJpMiKbJxmsRHiyw75pMiEymfTuO0Kbdri//GA+tf+O//9XzfeJuhRPYOBq3O6OBz7QFOJShhXzjo/jp3Deiqa7B7m97tTieTuPn+P1Hv+ETd/gB2ly5nUwkAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=15c81f87217c53107f4411abf388bd49"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <generation_source/>
+        <order>11</order>
+        <parent_ui_id>b5bd5b63-2f13-4ea3-897a-525a230049c9</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 15:44:41</sys_created_on>
+        <sys_id>a6f9174b217c53107f4411abf388bd61</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>3194863f-5265-49d5-9374-96924990bbc1</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXU/bMBT9K5Wfoypp0lL6hlYhbdJAAsQLQZZj3xZvTuL5o9BV/e+7zkcpjLEKIW2Tljffe33uOdfH8c2GSEFmJAMRJ8fJhKdJmo7ieDTNkmKSFslIpAwgIRGpWAlYaYDXRuB6xZQPgc3mgwHmQNBkyL0xULntFvNCWq3Y+rorwwi/k0pgnsxubiOimUFEB4bMNs9Sbq2BKlaAwo3zmvsSQQcf54hxKNt+90VP9zn90APXokOnMgQxFfgkcUTgwUElANstmLIQkZJVgrnarMnMGY8BVC3OK7XeVdzJyrVKS/Zg5XfEz+JQtwCUxrsp7Ja0m1A/nFpyONdO1lUbcaxQ/eRq5cvqrJUQZgsL5pXbm623iAc6UA4kWoaLy7v6/qLvdyqrRl3HVtWcqd2KOWdk4R3YcBygoBlKybSW1ZJqU69ksxmplMOlwsVwoep77GnlshoyHngPcUBseIrxeRO+ZkYGEZ8RBjdvG/H0mw99WxkdYdpobgTT5qCw1HIjtTtB4BV0NLdRZ9di/JoB+PHjee9hPlr2gdqKU85K7a32CEy/1N5UsKaO2a8/e/dTmx1ctdm3+fgqMBmctUwOVfFk8y9UdU5+EuuMPH43I0//kJE7Rv+Yk3/n33j06g9s76Qby9o97zIb+DSalqb2OvdxnIpN3ns2J7OcXDofyAwuvda1cYMrYGWeu5xEeQvUVI3Y+KjIJpMiKbJxmsRHiyw75pMiEymfTuO0Kbdri//GA+tf+O//9XzfeJuhRPYOBq3O6OBz7QFOJShhXzjo/jp3Deiqa7B7m97tTieTuPn+P1Hv+ETd/gB2ly5nUwkAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=a6f9174b217c53107f4411abf388bd61"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <generation_source/>
+        <order>13</order>
+        <parent_ui_id>38b1307c-36af-42e2-8227-8e869c0dbe08</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 16:00:45</sys_created_on>
+        <sys_id>86ad930321bc53107f4411abf388bd52</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>7af69866-e64c-4d2c-a1b4-0ef023720fc0</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXU/bMBT9K5Wfoypp0lL6hlYhbdJAAsQLQZZj3xZvTuL5o9BV/e+7zkcpjLEKIW2Tljffe33uOdfH8c2GSEFmJAMRJ8fJhKdJmo7ieDTNkmKSFslIpAwgIRGpWAlYaYDXRuB6xZQPgc3mgwHmQNBkyL0xULntFvNCWq3Y+rorwwi/k0pgnsxubiOimUFEB4bMNs9Sbq2BKlaAwo3zmvsSQQcf54hxKNt+90VP9zn90APXokOnMgQxFfgkcUTgwUElANstmLIQkZJVgrnarMnMGY8BVC3OK7XeVdzJyrVKS/Zg5XfEz+JQtwCUxrsp7Ja0m1A/nFpyONdO1lUbcaxQ/eRq5cvqrJUQZgsL5pXbm623iAc6UA4kWoaLy7v6/qLvdyqrRl3HVtWcqd2KOWdk4R3YcBygoBlKybSW1ZJqU69ksxmplMOlwsVwoep77GnlshoyHngPcUBseIrxeRO+ZkYGEZ8RBjdvG/H0mw99WxkdYdpobgTT5qCw1HIjtTtB4BV0NLdRZ9di/JoB+PHjee9hPlr2gdqKU85K7a32CEy/1N5UsKaO2a8/e/dTmx1ctdm3+fgqMBmctUwOVfFk8y9UdU5+EuuMPH43I0//kJE7Rv+Yk3/n33j06g9s76Qby9o97zIb+DSalqb2OvdxnIpN3ns2J7OcXDofyAwuvda1cYMrYGWeu5xEeQvUVI3Y+KjIJpMiKbJxmsRHiyw75pMiEymfTuO0Kbdri//GA+tf+O//9XzfeJuhRPYOBq3O6OBz7QFOJShhXzjo/jp3Deiqa7B7m97tTieTuPn+P1Hv+ETd/gB2ly5nUwkAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=86ad930321bc53107f4411abf388bd52"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <generation_source/>
+        <order>15</order>
+        <parent_ui_id>09cc3da4-7a17-4de3-87c8-521a366ff185</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 16:03:35</sys_created_on>
+        <sys_id>6f4e974321bc53107f4411abf388bd86</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>aa22afcc-5f2a-4d30-9afc-df2451769d2f</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXU/bMBT9K5Wfoypp0lL6hlYhbdJAAsQLQZZj3xZvTuL5o9BV/e+7zkcpjLEKIW2Tljffe33uOdfH8c2GSEFmJAMRJ8fJhKdJmo7ieDTNkmKSFslIpAwgIRGpWAlYaYDXRuB6xZQPgc3mgwHmQNBkyL0xULntFvNCWq3Y+rorwwi/k0pgnsxubiOimUFEB4bMNs9Sbq2BKlaAwo3zmvsSQQcf54hxKNt+90VP9zn90APXokOnMgQxFfgkcUTgwUElANstmLIQkZJVgrnarMnMGY8BVC3OK7XeVdzJyrVKS/Zg5XfEz+JQtwCUxrsp7Ja0m1A/nFpyONdO1lUbcaxQ/eRq5cvqrJUQZgsL5pXbm623iAc6UA4kWoaLy7v6/qLvdyqrRl3HVtWcqd2KOWdk4R3YcBygoBlKybSW1ZJqU69ksxmplMOlwsVwoep77GnlshoyHngPcUBseIrxeRO+ZkYGEZ8RBjdvG/H0mw99WxkdYdpobgTT5qCw1HIjtTtB4BV0NLdRZ9di/JoB+PHjee9hPlr2gdqKU85K7a32CEy/1N5UsKaO2a8/e/dTmx1ctdm3+fgqMBmctUwOVfFk8y9UdU5+EuuMPH43I0//kJE7Rv+Yk3/n33j06g9s76Qby9o97zIb+DSalqb2OvdxnIpN3ns2J7OcXDofyAwuvda1cYMrYGWeu5xEeQvUVI3Y+KjIJpMiKbJxmsRHiyw75pMiEymfTuO0Kbdri//GA+tf+O//9XzfeJuhRPYOBq3O6OBz7QFOJShhXzjo/jp3Deiqa7B7m97tTieTuPn+P1Hv+ETd/gB2ly5nUwkAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=6f4e974321bc53107f4411abf388bd86"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Look Up Record">9d09f99587003300663ca1bb36cb0ba3</action_type>
+        <action_type_parent display_value="Look Up Record">b93f42810b30030085c083eb37673a63</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <generation_source/>
+        <order>1</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 11:49:22</sys_created_on>
+        <sys_id>edbd6bd32d7053107f448b366c33724e</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>da5900de-1800-4cf9-833b-d4cf4ebd69b1</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/9VY33PiNhD+Vzx+JtTGgCFvnWSYuU57mblc7yXNaGRJDmqF5JPkJIThf+/KsoEAAQK0l3uUtD++3f12LfluFnIaXoZ0GA3z4bA3SKMoSaKo308IjrMs6ZMsynA3bIUSTxhIWpwJBstHLEq3fkZGEkTwpChNUQrDkLElZdKiv1WpJZvCmXEKlJtC4Om3Wu/WSwW/eangykuRMRdUMxle3t23wgJr8GqZDi9na0d2WjAkcMYEGPvqQAWfHcLWwQG9Ut4M0Dlolkh600pThyVqhezZMkkZuMoxBN0KJ1hSbJWeLnY0w/RGiuXGmEsLFkMn/Gz4C5gfRE4uZxAWYf5ssUR1xvw2GStO2E1huZJ+xwP1h0qUE/nZB+ByzXJcCtvkGnZKKAxlhcPsQNSI8tuxevrSOBxxWYVXHwpFsFissLWaZ6VlxtWCCTZxNZ7gouDyARVaPfJKGbBM2g8CFu1cqCdwaviDbGPigLchRbg9gv3ravsb1txF8QeYAWUAxAVUG/mkG6BGlZVHRERpqgONpfG2wnmVK/S9dCh91HV8yKcIBAzRvLC/gsIjq0OZtxrO93ZSZLikBFGScufTrBDfTA3i9K8SlOlsdgXVtoyiuE1KDdm0beCug+LY3/ay8/lmGxxp5bg2uVqN49AcbFXelpi6YV7t1Q0Tn61hulH0g1rG6vLjdcy+HvAB72mEmO4kAV3W2ygNXKwyt9IJm6w+mqEjzgR9NcgPANco3ziyBdn0Lbw1QXPnY22id376iX4iPXOKfF64FFxWHz4wCG4+MG97O6mRxWs8qMq/Mr/dHjZkk704sCp4OX7KVnVt+HsAyEbxFhAFXz3KLcCb+dqYr6mbnI26Sed91AXi3M0W6BdZ25Lg5t7kStfIvzh5vC4PJFpRiOf3C+pfHeczfq/PjvO51pvJu5pzlVn+5PoNgp35VvY/N3HLORyDau0P+WZFT5w+MLv03khRZZ+w+Gfbec2uRQ9V4Z18w4t3PgKylRsez9EE6sQLuHZqRoAKBsHNC+WqlBTVF84lbVzdcq6NrYU3Z8gXZuFdEyhoucCOWVBJBwvpc0yWA6JrFD/lQRNejcEEEF5QhRcswntfMt6YR90z3vVOmUcjzEWVeng4FCu1Y1or/cZM2lO1HeU/cGAdCCo+K6jTJ9o2vm+dbHuw/hSv0FOnDmE463ZwP03iOIriiKbRIE3jQT/L+zjt5stGQ9W/E6rAcg7EAPOoIUJT1WhztPjZePSvEpi5v4xqE4fibZSvlXRP1U5qAwcY6hw0gPeHVM+LTCnBsFzSs/fDBsZH+ZtScnfr+31bhf6rL7d3+aocJf9T8u8l++RIMWBRZxBTcjFI4/Sim9P+xZDi3gUeZr00oYx08+O/z/f/Ar/1Pvt3FAAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=edbd6bd32d7053107f448b366c33724e"/>
+    <sys_hub_sub_flow_instance_v2 action="delete_multiple" query="flow=dd09fe0b217853107f4411abf388bdd9"/>
+    <sys_hub_flow_logic_instance_v2 action="delete_multiple" query="flow=dd09fe0b217853107f4411abf388bdd9^sys_idNOT INba31cb4b21b853107f4411abf388bd90,f21517cf213c53107f4411abf388bdf7,61471383217c53107f4411abf388bd1e,d088d707217c53107f4411abf388bdea,3ba99b0b217c53107f4411abf388bd37,79cbdb0f217c53107f4411abf388bdd8,0a0e1b0321bc53107f4411abf388bd69"/>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">a450634721bc53107f4411abf388bd60</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>2</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 13:56:33</sys_created_on>
+        <sys_id>ba31cb4b21b853107f4411abf388bd90</sys_id>
+        <sys_mod_count>14</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1UTW/bMAz9K4XPjiHbcZD0FmwoMGBbgbToZSsMWqITYbLkWXLSLMh/H+WPNFjTbRh63M16FMn3qEcfAtO6unX23iytlWsdXH95DAOpPUbfh0BDhcF1wI0W0kmj8w4Igy2o1geWopKUabS9WlEtqdcUFNLWCvYPv7vDN1KJBoeONTRU12ETXB9+Cbl9jbmCAhWVunNNny4FnUoGZbzgMU+TWZowlsyncTFLizgRKSCkdG9MfDcKuPrYIeGrynw/wu3YyTTC04pZGOCTQy2QWpegLIZBBVqAM83+hDQI4larZ2AjtaNygb/8ZOUPqp1kmb9YImnk2AdPx3wYXg/zjZEcb2tPsEccFGrI4Ua1lf7c6/BjxxJa5caxE9Jaqoe1J+1ZDJTKu43ZrcaGN1J3AoegMhzU6QSOxlC0Dq1/GFRYUaG8grqm4eR1Y7aySyYuVbRWdIhKZXbU1LspAu6JRzQjiG4If9/BD9BIr+ITlaHknmYBVvK8cx6Vcw1JOHZjyb+3nlAvcJCS99OgC5Y3snZL6rPFgfUxfGnbM8ceDgKyBWMCJ/GcscmUl4vJPE2LiaDPKRZitijiaIWcXj7iQNy8JY7Hry1jqYDRzC99/oaV32I7FpCVWcyyy9sxnV3ajgt78fpKJH9YCf+If7kRjLH/K3G+EtLmvbUHbV3zf96IR2//voPtfSOQS++1e499GP/3PrAnA0h+Du1M881LeMaOPwHwrF+KOQYAAA==</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">7c50634721bc53107f4411abf388bd95</block>
+        <comment/>
+        <connected_to>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>4</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 15:23:23</sys_created_on>
+        <sys_id>f21517cf213c53107f4411abf388bdf7</sys_id>
+        <sys_mod_count>13</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>e49594f1-09d6-42ca-a8a4-866569597a33</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1U247TMBD9lVWe08hJ2qrt2wpYCQlYqbvaF1hFE3vSWjh2iJ1eqPrvjHNpq70AQogn3uIz45lzxnNyCEzjqsbZe3NtrVzpYPH5MQyk9hh9HwINJQaLgBstpJNGZy0QBhtQjQ+820EpNfjQ1ZKKSb2iqJC2UrB/+GkSX0slaux7VlBTZYd1sDg8Cbl9hZmCHBXVunN1d10KOhUMinjOY54m0zRhLJmN43ya5nEiUkBIKG+4+GaQcPWhRcJXtfl+hNuhk6mFpxWzMMCdQy2QWhegLIZBCVqAM/X+hNQI4larM7CW2lG5wCfvrPxOtZPJxCcWSBo5dsHTMeun18F8bSTH28oT7BAHuervcKOaUn/qdPi5YwGNcsPcCWks1cPKk/YsekrF3dpsl0PDG6lbgX1QGQ7qdAJHY8gbh9Y/DCosqVBWQlXRcLKqNhvZXiYuZbRSdIgKZbbU1O9TBNwTj2hGEN0Q/raFH6CWXsVHKkOXO5o5WMmzdveonKtJwrEdS/at8YQ6gb2UrJsGJVhey8pdU58N9qyP4fPFvdjZw0HAZM6YwFE8Y2w05sV8NEvTfCToc4y5mM7zOFoip5ePOBA3vxLH45eGsVTgeZufr/pfrf0PHBK/5JAXvPG6LZJf2MI/5G+6gjH23xaXtpA269a719Y2/2NXPHoLdB1stzcCubRE5N5j74e/vg/saQEkv4S2pv7qJZyx4w80MgVbPwYAAA==</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">7050634721bc53107f4411abf388bd98</block>
+        <comment/>
+        <connected_to>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>6</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 15:32:52</sys_created_on>
+        <sys_id>61471383217c53107f4411abf388bd1e</sys_id>
+        <sys_mod_count>12</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>faff7331-a7dd-4530-bd08-9a1c9ea27ac3</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1UTW/bMAz9K4XPiSHbSZD0VmwIMGBbgbToZSsMWqITYbLkSXLSLMh/H+WPNGhTbBiGnXazHsXHR+rRh8g0vm68uzc3zsm1jq6/PI4iqQNG34dIQ4XRdcSNFtJLo/MWGEVbUE0ILBHd1YpYpF4TLKSrFewfLkf5Riphsa9SgyUujza6PrwI+X2NuYICFZHcedulS0GnkkGZLHjCs3SWpYyl80lSzLIiSUUGCCndGxLfDaKvPrbI6M1uQj3C3VDJWBFkJWwU4ZNHLZBKl6AcjqIKtABv7P6EWARxq9UzsJHaE10ULj85+YO40+k0XCyReuTYBU/HvB9bB/ONkRxv6yCwQzwUqs/hRjWV/tz1EQaOJTTKDwMnpHHEh3UQHVT0ksq7jdmthoJLqdsG+6AyHNTpBJ7GUDQeXXgYVFgRUV5BXdNw8tqarWyTSUsVrxUd4lKZHRUNDoqBB+ExzQjiJeHvW/gBrAxdfCIaSu5kFuAkz1u3EZ231MKxHUv+vQmCugb7VvJuGnTBcStrf0N1ttirPo5eW/XMpYeDgOmCMYHjZM7YeMLLxXieZcVY0OcECzFbFEm8Qk4vH3MgbcESx+PXhrFMlIivvf1XOP/BRiSXNuLCLry9Bukv1iA83G9uAWPs/xqcr4F0eWfnvre2+B9vwWOwfFfBdb4RyKUjIfcB+zD810NgTwaQ/BzaGfsttPCMHX8CmrArdyEGAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">7450634721bc53107f4411abf388bd9a</block>
+        <comment/>
+        <connected_to>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>8</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 15:38:14</sys_created_on>
+        <sys_id>d088d707217c53107f4411abf388bdea</sys_id>
+        <sys_mod_count>12</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>bb696fe6-9895-44ec-942d-c4500277a0b6</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1UTW/bMAz9K4XPjiHbSZDkVmwoNmBbgbToZSsMWqITYYrkSXLSLMh/H+WPNFgbbBiGnXazHkXyPerRh8g0vm68uzfXzsmVjhafH+NI6oDR9yHSsMFoEXGjhfTS6KIF4mgLqgmBd8Z5VFdLqiP1igJCulrB/uFSnK+lEhb7TjVYqufRRovDTyG/r7FQUKKiMnfedulS0KliUKVznvI8m+YZY9lsnJbTvEwzkQNCRveGxDcD8asPLRJfVBT6Ee6GTsaKQCtlcYRPHrVAal2BchhHG9ACvLH7E2IRxK1Wz8Baak/lonD5ycnvVDubTMLFCkkjxy54Ohb94DqYr43keFsHgh3ioVR9Djeq2ehPnY4wcqygUX4YOSGNo3pYB9KBRU+pulub3XJoeCN1K7APKsNBnU7gaQxl49GFh0GFGypUbKCuaThFbc1WtsnEZZOsFB2SSpkdNQ0uSoAH4gnNCJIbwt+28ANYGVR8pDKU3NEswUletI6jct6ShGM7luJbEwh1AnspRTcNuuC4lbW/pj5b7Fkf45d2PXPq4SBgMmdM4CidMTYa82o+muV5ORL0OcZSTOdlmiyR08snHIhbsMTx+KVhLBfr1sgvDf63yv6DvUhf24tXNuLyMmS/WIbwfL+5C4yx/8twvgzSFZ2pe21t8z/ehcdg/K6D63wjkEtHRO4D9n74w4fAngwg+Tm0M/ZrkPCMHX8AwnDfuisGAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">7850634721bc53107f4411abf388bd9c</block>
+        <comment/>
+        <connected_to>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>10</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 15:43:23</sys_created_on>
+        <sys_id>3ba99b0b217c53107f4411abf388bd37</sys_id>
+        <sys_mod_count>12</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>b5bd5b63-2f13-4ea3-897a-525a230049c9</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1UTW/bMAz9K4XPiSHbSZD0VnQoMGBbgbToZSsMWqITYbLkSXLSLMh/H+WPJOjHNgzDTrtZjxT5HsXnfWQaXzfe3Zsr5+RKR5efH0eR1AGj732kocLoMuJGC+ml0XkLjKINqCYErtF6WUoOHi+WVEzqFUWFdLWC3cNPk/haKmGx71mDpcoebXS5fxbyuxpzBQUqqnXnbXddCjqVDMpkwROepbMsZSydT5JilhVJKjJASClvuHg9SLj40CKjN7WFfoS7oZOxItBK2CjCJ49aILUuQTkcRRVoAd7Y3RGxCOJWqxOwltpTuSgkPzn5nWqn02lILJE0cuyCx2PeT6+D+dpIjrd1INghHgrV3+FGNZX+1OkIc8cSGuWHuRPSOKqHdSAdWPSUyru12S6HhjdStwL7oDIc1PEEnsZQNB5deBhUWFGhvIK6puHktTUb2V4mLlW8UnSIS2W21DTsUww8EI9pRhDfEP6uhR/AyqDiI5Whyx3NApzkebt7VM5bknBox5J/awKhTmAvJe+mQQmOW1n7K+qzwZ71YfRycc92dr8XMF0wJnCczBkbT3i5GM+zrBgL+pxgIWaLIomXyOnlYw7ELazE4fClYSwT/LTNL1f9r9b+Bw5JXnPIK9542xbpL2wRHvI3XcEY+2+Lc1tIl3fr3Wtrm/+xKx6DBboOrtsbgVw6InIfsPfDXz8EdrQAkp9DW2O/Bgkn7PADMW9gRj8GAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">7c50634721bc53107f4411abf388bd9e</block>
+        <comment/>
+        <connected_to>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>12</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 15:52:33</sys_created_on>
+        <sys_id>79cbdb0f217c53107f4411abf388bdd8</sys_id>
+        <sys_mod_count>12</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>38b1307c-36af-42e2-8227-8e869c0dbe08</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VUWvbMBD+K8HPjpHtJCR5K9s6BtsKaenLWowsnRMxWXIlOWkW8t93suw0rC0dY+xpb9Z3p7vvO32HD5FuXdM6e6MvrBVrFS2/3ceRUB7D70OkaA3RMmJaceGEVkUHxNGWytYHPoICQ+Xog3pohdmPVlhQqDVmcGEbSfe3byayjZDcQN+7oQY7ODDR8vBLyO0bKCQtQWK9a2fCdcHxVBFapQuWsjyb5Rkh2XySlrO8TDOeU6AZ5g0X3w1SRp87JH5Vo++HuB06acM9rZTEETw6UBywdUWlhTiqqeLUabM/IQYov1LyCdgI5bBc5JMfrfiBtbPp1CdWgBoZhODpWPQTDDDbaMHgqvEEA+JoKfs7TMu2Vl+DDj97qGgr3TB7RFqL9aDxpD2LnlJ1vdG71dDwUqhOYB+UmlF5OlGHYyhbB9Y/DEiosVBR06bB4RSN0VvRXUYudbKWeEgqqXfY1PsqocwTT3BGNLlE/H0H31IjvIovWAYvB5oltYIVnQexnDMo4diNpXhoPaEgsJdShGlggmVGNO4C+2yhZ32Mnxv4zLuHA6fTBSEcxumckPGEVYvxPM/LMcfPCZR8tijTZAUMXz5hFLl5SxyPdy0hOV8HRxcQHP3c8n+9/j/YlPSlTXlhR15fj+yN9fAP+pvbQQj5vx7n6yFsEWzea+ua//F23PtVCB1s8A0HJiwSufHYp+Ev4AN7NIBg59BOm+9ewhN2/Al+vZsjTwYAAA==</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">7050634721bc53107f4411abf388bda1</block>
+        <comment/>
+        <connected_to>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>14</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 16:02:23</sys_created_on>
+        <sys_id>0a0e1b0321bc53107f4411abf388bd69</sys_id>
+        <sys_mod_count>12</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:13:22</sys_updated_on>
+        <ui_id>09cc3da4-7a17-4de3-87c8-521a366ff185</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1UTW/bMAz9K4XPiSHbSZDkVnQoMGBbgbToZSsMWqITYbLkSXLSLMh/H+WPNOjHNgzDTrtZjxT5HvXoQ2QaXzfe3ZlL5+RaR8vPD6NI6oDR9yHSUGG0jLjRQnppdN4Co2gLqgmBK1PVCqT2FysqJfWaYkI6wvb3P0nhG6mExb5fDZaqerTR8vAs5Pc15goKVFTp1tvuuhR0KhmUyYInPEtnWcpYOp8kxSwrklRkgJBS3nDxaqB/8aFFRm/qCv0Id0MnY0WglbBRhI8etUBqXYJyOIoq0AK8sfsTYhHEjVZPwIZkU7koJD86+Z1qp9NpSCyRNHLsgqdj3s+ug/nGSI43dSDYIR4K1d/hRjWV/tTpCFPHEhrlh6kT0jiqh3UgHVj0lMrbjdmthobXUrcC+6AyHNTpBJ7GUDQeXXgYVFhRobyCuqbh5LU1W9leJi5VvFZ0iEtldtQ0eCkGHojHNCOIrwl/18L3YGVQ8ZHK0OWOZgFO8rz1HZXzliQc27Hk35pAqBPYS8m7aVCC41bW/pL6bLFnfRy9NO2ZXw8HAdMFYwLHyZyx8YSXi/E8y4qxoM8JFmK2KJJ4hZxePuZA3IIljscvDWOZ4IOXX9r8L1b+B9uRvLYdr+zF2yuR/mIlwiP+5kYwxv6vxPlKSJd31u61tc3/eCMegv27Dq7zjUAuHRG5C9j74W8fAnsygOTn0M7Yr0HCE3b8ARwYgDA3BgAA</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=dd09fe0b217853107f4411abf388bdd9"/>
+    <sys_hub_flow_variable action="delete_multiple" query="model=dd09fe0b217853107f4411abf388bdd9"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>table_name</element>
+        <help/>
+        <hint/>
+        <label>Table Name</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_dd09fe0b217853107f4411abf388bdd9</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 13:26:57</sys_created_on>
+        <sys_id>117a720f217853107f4411abf388bd09</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 13:26:57</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>current</element>
+        <help/>
+        <hint/>
+        <label>Record</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_dd09fe0b217853107f4411abf388bdd9</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-01 13:26:57</sys_created_on>
+        <sys_id>457a320f217853107f4411abf388bdfc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-01 13:26:57</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_dd09fe0b217853107f4411abf388bdd9"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_dd09fe0b217853107f4411abf388bdd9"/>
+    <sys_hub_flow_snapshot action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <active>true</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes>browserActivatedIn=chrome,integrationActivatedIn=standalone,labelCacheCleanUpExecuted=true,viewActivatedIn=naturalLanguage</attributes>
+        <authored_on_release_version>29000</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <copied_from/>
+        <copied_from_name/>
+        <description>Automatically manages assignment of Journey Tasks to appropriate CampusPulse teams and staff.</description>
+        <flow_priority>MEDIUM</flow_priority>
+        <internal_name>campuspulse__journey_task_assignment_automation</internal_name>
+        <label_cache>[{"name":"Created_1.current","label":"Trigger - Record Created➛Journey Task Record","reference":"x_snc_campuspulse_journey_task","reference_display":"Journey Task","type":"reference","base_type":"reference","usedInstances":{"2fd56669-a7a2-4310-8078-0d3054062147":["record","assignment_group"],"12e65f1d-da2c-4fde-979c-cddb8b924525":["record"],"fabe8e75-d2fe-4d58-b7b2-f8823cfa1b7e":["record"],"aa95259c-9828-460e-92e3-526ba51a57ef":["record"],"fd2a86ed-6efe-4f12-a61a-7a2e354f8381":["record"],"aa8a51f3-205c-4925-8706-88682be80631":["record"],"3194863f-5265-49d5-9374-96924990bbc1":["record"],"7af69866-e64c-4d2c-a1b4-0ef023720fc0":["record"],"aa22afcc-5f2a-4d30-9afc-df2451769d2f":["record"]},"attributes":{}},{"name":"Created_1.current.assigned_to","label":"Trigger - Record Created➛Journey Task Record➛Assigned To","reference":"sys_user","reference_display":"User","type":"reference","base_type":"reference","parent_table_name":"x_snc_campuspulse_journey_task","column_name":"assigned_to","usedInstances":{"2fd56669-a7a2-4310-8078-0d3054062147":["assigned_to"]}},{"name":"Created_1.current.assignment_group","label":"Trigger - Record Created➛Journey Task Record➛Assignment Group","reference":"sys_user_group","reference_display":"Group","type":"reference","base_type":"reference","parent_table_name":"x_snc_campuspulse_journey_task","column_name":"assignment_group","usedInstances":{"2fd56669-a7a2-4310-8078-0d3054062147":["assignment_group"]}},{"name":"Created_1.current.task_status","label":"Trigger - Record Created➛Journey Task Record➛Task Status","reference":"","reference_display":"Task Status","type":"choice","base_type":"choice","parent_table_name":"x_snc_campuspulse_journey_task","column_name":"task_status","choices":[{"label":"-- None --","sequence":-1.0,"used":false,"reference":false,"image":"","rawLabel":"-- None --","selected":false,"missing":false,"value":""},{"sequence":-1.0,"used":false,"label":"Cancelled","reference":false,"image":"","rawLabel":"Cancelled","selected":false,"missing":false,"value":"cancelled","parameters":{"name":"x_snc_campuspulse_journey_task","dependent_values":[""],"dependent_values_map":{"":"Cancelled"}}},{"sequence":-1.0,"used":false,"label":"Completed","reference":false,"image":"","rawLabel":"Completed","selected":false,"missing":false,"value":"completed","parameters":{"name":"x_snc_campuspulse_journey_task","dependent_values":[""],"dependent_values_map":{"":"Completed"}}},{"sequence":-1.0,"used":false,"label":"On Hold","reference":false,"image":"","rawLabel":"On Hold","selected":false,"missing":false,"value":"on_hold","parameters":{"name":"x_snc_campuspulse_journey_task","dependent_values":[""],"dependent_values_map":{"":"On Hold"}}},{"sequence":-1.0,"used":false,"label":"Open","reference":false,"image":"","rawLabel":"Open","selected":false,"missing":false,"value":"open","parameters":{"name":"x_snc_campuspulse_journey_task","dependent_values":[""],"dependent_values_map":{"":"Open"}}},{"sequence":-1.0,"used":false,"label":"Pending","reference":false,"image":"","rawLabel":"Pending","selected":false,"missing":false,"value":"pending","parameters":{"name":"x_snc_campuspulse_journey_task","dependent_values":[""],"dependent_values_map":{"":"Pending"}}},{"sequence":-1.0,"used":false,"label":"Work in Progress","reference":false,"image":"","rawLabel":"Work in Progress","selected":false,"missing":false,"value":"work_in_progress","parameters":{"name":"x_snc_campuspulse_journey_task","dependent_values":[""],"dependent_values_map":{"":"Work in Progress"}}}],"usedInstances":{"2fd56669-a7a2-4310-8078-0d3054062147":["task_status"]}},{"name":"Created_1.current.parent_case.case_type","label":"Trigger - Record Created➛Journey Task Record➛Parent Case➛Case Type","reference":"","reference_display":"Case Type","type":"choice","base_type":"choice","parent_table_name":"x_snc_campuspulse_student_journey_case","column_name":"case_type","choices":[{"label":"-- None --","sequence":-1.0,"used":false,"reference":false,"image":"","rawLabel":"-- None --","selected":false,"missing":false,"value":""},{"sequence":0.0,"used":false,"label":"Admission","reference":false,"image":"","rawLabel":"Admission","selected":false,"missing":false,"value":"admission","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Admission"}}},{"sequence":1.0,"used":false,"label":"Examination","reference":false,"image":"","rawLabel":"Examination","selected":false,"missing":false,"value":"examination","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Examination"}}},{"sequence":2.0,"used":false,"label":"Certificate","reference":false,"image":"","rawLabel":"Certificate","selected":false,"missing":false,"value":"certificate","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Certificate"}}},{"sequence":3.0,"used":false,"label":"Fee","reference":false,"image":"","rawLabel":"Fee","selected":false,"missing":false,"value":"fee","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Fee"}}},{"sequence":4.0,"used":false,"label":"Hostel","reference":false,"image":"","rawLabel":"Hostel","selected":false,"missing":false,"value":"hostel","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Hostel"}}},{"sequence":5.0,"used":false,"label":"Complaint","reference":false,"image":"","rawLabel":"Complaint","selected":false,"missing":false,"value":"complaint","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"Complaint"}}},{"sequence":6.0,"used":false,"label":"General Enquiry","reference":false,"image":"","rawLabel":"General Enquiry","selected":false,"missing":false,"value":"general_enquiry","parameters":{"name":"x_snc_campuspulse_student_journey_case","dependent_values":[""],"dependent_values_map":{"":"General Enquiry"}}}],"usedInstances":{"e49594f1-09d6-42ca-a8a4-866569597a33":["condition"],"faff7331-a7dd-4530-bd08-9a1c9ea27ac3":["condition"],"bb696fe6-9895-44ec-942d-c4500277a0b6":["condition"],"b5bd5b63-2f13-4ea3-897a-525a230049c9":["condition"],"38b1307c-36af-42e2-8227-8e869c0dbe08":["condition"],"09cc3da4-7a17-4de3-87c8-521a366ff185":["condition"],"6d1ff826-4ba8-4de6-95f2-bfe677620bcd":["condition"]}}]</label_cache>
+        <master>true</master>
+        <name>CampusPulse – Journey Task Assignment Automation</name>
+        <natlang/>
+        <outputs/>
+        <parent_flow display_value="CampusPulse – Journey Task Assignment Automation">dd09fe0b217853107f4411abf388bdd9</parent_flow>
+        <remote_trigger_id/>
+        <run_as>user</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <status>published</status>
+        <sys_class_name>sys_hub_flow_snapshot</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>681af6972d3413107f448b366c3372dd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <type>flow</type>
+        <version>2</version>
+    </sys_hub_flow_snapshot>
+    <sys_translated_text action="delete_multiple" query="documentkey=681af6972d3413107f448b366c3372dd"/>
+    <sys_variable_value action="delete_multiple" query="document_key=681af6972d3413107f448b366c3372dd"/>
+    <sys_hub_flow_stage action="delete_multiple" query="flow=681af6972d3413107f448b366c3372dd"/>
+    <sys_flow_cat_variable_model action="delete_multiple" query="id=681af6972d3413107f448b366c3372dd^sys_idNOT IN681af6972d3413107f448b366c3372de"/>
+    <sys_flow_cat_variable_model action="INSERT_OR_UPDATE">
+        <id>681af6972d3413107f448b366c3372dd</id>
+        <name>CampusPulse – Journey Task Assignment Automation</name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>681af6972d3413107f448b366c3372de</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+    </sys_flow_cat_variable_model>
+    <sys_flow_cat_variable action="delete_multiple" query="flow_catalog_model=681af6972d3413107f448b366c3372de"/>
+    <sys_hub_flow_input action="delete_multiple" query="model=681af6972d3413107f448b366c3372dd^sys_idNOT IN241af6972d3413107f448b366c3372e0,a41af6972d3413107f448b366c3372f2"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id,uiTypeLabel=Document ID</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent>table_name</dependent>
+        <dependent_on_field>table_name</dependent_on_field>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>current</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">document_id</internal_type>
+        <label>Record</label>
+        <mandatory>true</mandatory>
+        <max_length>200</max_length>
+        <model display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</model>
+        <model_id>681af6972d3413107f448b366c3372dd</model_id>
+        <model_table>sys_hub_flow_snapshot</model_table>
+        <name>var__m_sys_hub_flow_input_681af6972d3413107f448b366c3372dd</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>241af6972d3413107f448b366c3372e0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>true</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=241af6972d3413107f448b366c3372e0"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name,uiTypeLabel=Table Name</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>table_name</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">table_name</internal_type>
+        <label>Table Name</label>
+        <mandatory>false</mandatory>
+        <max_length>200</max_length>
+        <model display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</model>
+        <model_id>681af6972d3413107f448b366c3372dd</model_id>
+        <model_table>sys_hub_flow_snapshot</model_table>
+        <name>var__m_sys_hub_flow_input_681af6972d3413107f448b366c3372dd</name>
+        <next_element/>
+        <order>101</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>a41af6972d3413107f448b366c3372f2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=a41af6972d3413107f448b366c3372f2"/>
+    <sys_hub_flow_output action="delete_multiple" query="model=681af6972d3413107f448b366c3372dd"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=681af6972d3413107f448b366c3372dd"/>
+    <sys_hub_trigger_instance_v2 action="delete_multiple" query="flow=681af6972d3413107f448b366c3372dd^sys_idNOT INfc1a3a972d3413107f448b366c33724d"/>
+    <sys_hub_trigger_instance_v2 action="INSERT_OR_UPDATE">
+        <comment/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <generation_source/>
+        <name>Created</name>
+        <published_version/>
+        <remote_sys_id/>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>fc1a3a972d3413107f448b366c33724d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <trigger_definition display_value="Created">798916a0c31322002841b63b12d3ae7c</trigger_definition>
+        <trigger_inputs>H4sIAAAAAAAA/9VYW2/bNhT+K4KeNsAFdPElzluXpFiGrsFsd3sIMoESSVsrTbkipcQt8t93qIst6+LYkdw6LwFE0uR3Pn7nO4e5/64z5BKmX+oz5DKi93SfSxJyxGbrFYFhqYYdjpZqbok4RjII1/qlDCPS02kYLGdkuWJIwmKKmIDBIMQk1C/Nnh4jFpHpWtxi2Al+n2yT7aln0/D95AjuOR5ariKximAP578gCjlZOxKJL7AQ+wKOWP+drf8jndVm6ay38BkOCdcv7x96+gqFcIpUCL6XpnwFw6MeGlvE8GzTtizDsC76pju0XdPCNiKGARuWKSnBljXMbGMmT5JwTPCGjgppIUH4jrP1ZsUCOE8JWqIn4X+D3S8MtY4SwO6RdG7z6WR0pMPeIvA9creSfsDTkRRnOhmwaMk/pfgVkYSiiMmcSBiJgG1MVgqyApEhotNF8DjJD/zg8yS6bJIFHmKbLyRl6LuRJEIRTn0G1DspNwLuKUE/ubm6m1w7/7yfXf1+M3EmN9PZ5PZqdnOtPydxOV8jtWOKMMPipOE8b27/g0+YukAeLV1A09OFF/or+d6TfpyL77m3FfRVwLGfsFIRtZdPiV1R59HvU7VhNOraK5yYa/vfm7+qAk4Hj9PtcIgQJqhBty4t6LYYeQ00WUNCMbp9Cs5GDpFw3zB+kogzb3qthpcBJux6u50Ok/M5qNrnq0gqth4Rl8KRgYMwdgo8qqWA6SVRp7E9v6jgMOLwA2dzH1UdJ7Rt+PvoC4B7D1k4JV+jlPR3YEk0pyo5AZbTj9kJk4hrAdwj/NG8KASmpJbbHL1donlGMGzIiCcLmqCfRfHrT18In88LQTRhSBiqQNicDlLT8oBTKKIllocuU7x6JXGJ21KqH53npkmpS6hljFSWm4btUtMYGQNEsW0YnlXI8yqYRpSyJJiT5Ptx2S4SqbIDlFimOANvFHPlIBnFuxrMSVASyUzlqhtoZkfQLAWtZI72Ue64kWU6fL2rzn2hddwZIBwj+AU+1CQP9EfKgkcw5vbe6CLvyzwMIo7L7qSO0HyubVdov2R0/no6n6RBSPbj2V1xTg65vZRc1oivO/BGm5rumPSJAZZogxu6g/HY9ZBF6Wg4IpZZ8sYtjFpsb8ITXxBfXKfeJn+sFU5cp7cjnLEFwIpLHg2wvT9mwqx1x3Tubfjg44JwB6CGDlNOV7HDOfMxyee6zfbK0fE2v9tmPL0YewNzNPJG8OKBjKd94iKzbw3QeDS0LwaljK9A2QdT1jDzQ95BYi0SIA1u8DmdOq+H/SllK4iUqhy1ruEcmt5kC5SeWSic6pa0xGOCUPsU8He323XalEA9TN7GJyrmh4BS1679UFRuIBeV5gKQ/AbjO0hUy9rA2dm9zkqKindjbf06I/2LwZja9X5Ex3V+tAXTDPPse5ED8yduzMS6puRQ/ce1adTYRbxCwiWZFNuLPf1PV6SYnZNinY4Uu3XPledi45P0NWDfUL1LmpAOi56CQJyAFr38OtBgQoMzNZ9q2X8wCdbctSYXBBhm0GvD+ZoC09bE99SYKrKNvn8qrrS3r5Q+GNay1uz8qlpJN92+rQkeocHAbui0x+W3dR2gF/CefY07OmfiuhTcW+iO27e8Z22pK0h2VxEHFrFOo66vZO2irq1lL0Xdvkrt+89ADYozrT8P/wP3ohm14x8AAA==</trigger_inputs>
+        <trigger_outputs/>
+        <trigger_type>record_create</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance_v2>
+    <sys_hub_action_instance_v2 action="delete_multiple" query="flow=681af6972d3413107f448b366c3372dd^sys_idNOT IN3c1a3a972d3413107f448b366c337249,f41a3a972d3413107f448b366c33724a,bc1a3a972d3413107f448b366c33724a,741a3a972d3413107f448b366c33724b,3c1a3a972d3413107f448b366c33724b,f01a3a972d3413107f448b366c33724c,b81a3a972d3413107f448b366c33724c"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <generation_source/>
+        <order>2</order>
+        <parent_ui_id>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>3c1a3a972d3413107f448b366c337249</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>fabe8e75-d2fe-4d58-b7b2-f8823cfa1b7e</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VV30/bMBD+Vyo/R1XShKz0DVEhbWIgAeKFosixL8Wb42T+AXRV//ddHKdUgFiReBha3nzf3eX7znfnmzURnMxIBjxODpOcpUmaTuJ4Ms2SMk/LZMJTCpCQiChaA3pqYI3meL6n0nWG9fpYA7XAi2TMnNag7GaDOBemlXR1HdzQwu6E5IiT2c1tRFqqMaMFTWbrZ9C+lCQtQaLrxcDpOUe7arszb5irkVchBuNpiJwHZPR1jggGdXSSOCLwaEFxQCIVlQYiUlPFqW30isysdmhA0fxcydXW404o2wut6aMRv/HPWdz5VYDKWCjC9liEAvXmak4tvcTMzDq9rVcjGJi+Jhwq6qQ93rX1DuetFY3qQywt5RDdSFers74iZJtg5z6cQRLQdjo75r2s6vKuebgYSJ4I5UsSJMqGUbk9UWu1KJ3t6KwJSPA1rmnbCrUsWt3cCx+MVOrxUuJhXMnmAf9pxFKNKet4j7GqdHyC9rk3X1MtOhHfMQ0GbyJiVuZYUmOepGANi1+uY9ILCxIKXwVfgsJ3QhfMtGjtEf7qHgLxTRSavjx4q8PY4VND7eR8avzHwihWMFq3zrQOExc/GqcVrApLzc+XE/CtR0dXPfq+adiD6zANV74HXuceBuKF7XQ3dnTWA2EcDj5sHKafaRyCjE8/D3+bgnjy5p7d6STf+GZnApAEMvQql7px7cLFccrXi6HzF2S2IEe8FujXKDO6AlovSLToE3iUU8irbJKXSZkdpEn8pcqyQ5aXGU/ZdDrJvTsqxtW9p/8rb88/y/N9O2CPmxp2wIkAyc0rVzcsAKhRuIWiv8pnSyCAo+sAbt/FD9sESR777xPtg//mebz9A1djuRgVCgAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=3c1a3a972d3413107f448b366c337249"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <generation_source/>
+        <order>4</order>
+        <parent_ui_id>e49594f1-09d6-42ca-a8a4-866569597a33</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>f41a3a972d3413107f448b366c33724a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>aa95259c-9828-460e-92e3-526ba51a57ef</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VV30/bMBD+Vyo/R1XShFL6huiQNjGQAPFCUXSxneLNcTL/gHZV//ddYqdUgFiReBha3nzf3eX7znfn2zURjExJxlmcHCVjmiZpOorj0SRLinFaJCOWAucJiYiCiqOn5rTWDM8PIF1rWK9PNAfLWZ4MqdOaK7vZIM6EaSSsboIbWui9kAxxMr29i0gDGjNarsl0/Qzal5KEgkt0vew5PedoV017ZjV1FfLKRW88C5GzgAy+zhDBoJZOEkeELy1XjCOREqThEalAMbC1XpGp1Q4NKJpdKLnaetwLZb3QCpZG/MY/Z3HrV3JURkMRtsc8FMibyxlYuMLM1Dq9rVctKDe+JoyX4KQ92bV5h4vGilr5EAuF7KNr6Sp17itCtgl27sMZJMGbVmfL3Msqr+7rx8ue5KlQXUmCRFlTkNsTWKtF4WxLZ0245F2NK2gaoRZ5o+sH0QUjlWq4kHgYlrJ+xH8asVBDoC3vIVYVhqdon3XmG9CiFfEd02DwJiJmZU4kGPMkBWuY/3ItEy8sSMi7KnQlyLtOaIOpFo09xl898EB8E4WmLw7e6jB69NRQOzmfGn+ZG0VzClXjTOMwcf6jdlrxVW7B/Hw5Ad88Orj26PumYQ+u/TRcdz3wOvcwEC9sZ7uxg3MPhHE4+LBxmHymcQgyPv08/G0K4tGbe3ank7rGNzsTgCSQYadyoWvXzF0cp2w97zt/TqZz8mUJlVDQahtcc6jmJJr7DB1cjOPDYjIaF0mRHaRJfFhm2REdFxlL6WSSlp07Ssbdvaf/K4/Pv0v0fVtgj7vqt8Cp4JKZVy6vXwG8QuWW5/4yn62BAA5uArh9GT9sFyTjuPs+0Ub4bx7Iuz+KprmBFwoAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=f41a3a972d3413107f448b366c33724a"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <generation_source/>
+        <order>6</order>
+        <parent_ui_id>faff7331-a7dd-4530-bd08-9a1c9ea27ac3</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>bc1a3a972d3413107f448b366c33724a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>fd2a86ed-6efe-4f12-a61a-7a2e354f8381</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVXU/bMBT9K5WfoyppQlv6NlEhbWIgAeKFosixb4o3x8n8AXRV//tuYqetALEi8TC0vPl+OOcc32PfrongZEYy4HFynIxZmqTpKI5H0ywpxmmRjHhKARISEUUrwEoNrNYc1w9UujawXp9ooBZ4ngyZ0xqU3Wwwz4VpJF3dhDKMsHshOebJ7PYuIg3VuKMFTWbrZ6lDIUlagMTSyx7Tc4x21bRrXjNXIa5c9MGz0DkPmcHXOWawqYWTxBGBJwuKAwIpqTQQkYoqTm2tV2RmtcMAkuYXSq62FfdCWU+0ok9G/MY/Z3FbVwIyY0GE7TIPAvlwOaeWXuHOzDq91asWDIzXhENJnbQn+zFfcNFYUSvfYmkh++5aukqde0XIdoO983AGQUDT8myRe1rl1X39eNmDPBWqkyRQlDWjcrui1mpRONvCWROQ0Glc0aYRapk3un4QXTNCqYZLiYthKetH/KcRSzWkrMU9RFXp8BTj8y58Q7VoSXzHbbB5ExGzMieSGrOjghrmv1yLxBMLFPJOhU6CvJuEtplp0dgv+KsHCMA3URj64uitCWPHu4Ha23M3+E+5USxntGqcaRxunP+onVawyi01P1864JvPDq599n1uOABr74brbgZexx4M8SJ2tt87OPeJYIejD7PD9DPZIdD49H74mwvi0Zv37N4kdYNv9hyAIBBhx3Kpa9csXBynfL3oJ39BZguCklFUbnANtFqQaOG7u1QyHU0mbDQukiI7SpN4UmbZMRsXGU/ZdDopunKki/f2gfWvPDz/Jsj3uf+AM+rdfypAcvPKofXWhwpZW8j9IT6zf0gObkJy+yJ+2B2QjOPu+0Q3wX/zMN79ARtXeBsPCgAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=bc1a3a972d3413107f448b366c33724a"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <generation_source/>
+        <order>8</order>
+        <parent_ui_id>bb696fe6-9895-44ec-942d-c4500277a0b6</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>741a3a972d3413107f448b366c33724b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>aa8a51f3-205c-4925-8706-88682be80631</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVXU/bMBT9K5Wfoypp0lL6NlFV2sRAoogXgiLHdoo3x/b8AXRV//tuEqdUgFiReFi1vPl+5Zzje69vN4hTNEMZo3FymkxImqTpKI5H0ywpJ2mZjGiKGUtQhCSuGUQaRpShcH7AwjeGzebMMOwYLZIh8cYw6bZb8FNutcDrmxAGFnLPBQU/mt3eRUhjAxUdM2i2eeE6FJLAJRMQetVjeonRrXVzpor4GnAVvDeeh8x58Ay+zsEDSQ2cJI4Qe3JMUgZAKiwsi1CNJcVOmTWaOePBAKTppRTrXcQ9l64jWuMny3/Dn7O4iasYMCNBhN2xCAJ15mqOHV5CZeK82emlOGG204SyCnvhzvZtXcCldlzJLsXhUvTZSvhaXnSKoF2BvfvwFkAw3fBskHe0quW9erzqQS64bCUJFIUiWOxO2DnDS+8aOBvEBGs1rrHWXK4KbdQDb5MBSj1cCTgMK6Ee4Z+Wr+QQkwb3EFTFwwXY5635BhvekPgOZSB5GyG7tmcCW/tMBTQsfvkGSUcsUChaFVoJirYTmmRiuHZf4FcPLADfRqHpy/F7HUZOnxtqr+Zz4z8VVpKC4Fp7qz0ULn4obyRbFw7bn68n4FvnHVx33o9NwwFY+2m4bnvgbexhIF7ZzvdzBxedI4zD+NPGYXpM4xBoHP08/G0K4tG7e3avk9rGt3sTACAAYctyZZTXuY/jlG7yvvNzNMvR0vkGzGDptVbGDa4ZrvPc5SjKu0Jt1AiPT8psMimTMhunSXxSZdkpmZQZTcl0GqdtODCHFX5g/Btv0D+P92M74YCb63fCgjNB7RtX2S8EVoMAjhXd1b5YCsE5uAnO3Tv5aZshmcTtd0T74b95Lu/+ALYOciIlCgAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=741a3a972d3413107f448b366c33724b"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <generation_source/>
+        <order>10</order>
+        <parent_ui_id>b5bd5b63-2f13-4ea3-897a-525a230049c9</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>3c1a3a972d3413107f448b366c33724b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>3194863f-5265-49d5-9374-96924990bbc1</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVXU/bMBT9K5Wfoypp0lL6NlFV2sRAoogXgiLHdoo3x/b8AXRV//tuEqdUgFiReFi1vPl+5Zzje69vN4hTNEMZo3FymkxImqTpKI5H0ywpJ2mZjGiKGUtQhCSuGUQaRpShcH7AwjeGzebMMOwYLZIh8cYw6bZb8FNutcDrmxAGFnLPBQU/mt3eRUhjAxUdM2i2eeE6FJLAJRMQetVjeonRrXVzpor4GnAVvDeeh8x58Ay+zsEDSQ2cJI4Qe3JMUgZAKiwsi1CNJcVOmTWaOePBAKTppRTrXcQ9l64jWuMny3/Dn7O4iasYMCNBhN2xCAJ15mqOHV5CZeK82emlOGG204SyCnvhzvZtXcCldlzJLsXhUvTZSvhaXnSKoF2BvfvwFkAw3fBskHe0quW9erzqQS64bCUJFIUiWOxO2DnDS+8aOBvEBGs1rrHWXK4KbdQDb5MBSj1cCTgMK6Ee4Z+Wr+QQkwb3EFTFwwXY5635BhvekPgOZSB5GyG7tmcCW/tMBTQsfvkGSUcsUChaFVoJirYTmmRiuHZf4FcPLADfRqHpy/F7HUZOnxtqr+Zz4z8VVpKC4Fp7qz0ULn4obyRbFw7bn68n4FvnHVx33o9NwwFY+2m4bnvgbexhIF7ZzvdzBxedI4zD+NPGYXpM4xBoHP08/G0K4tG7e3avk9rGt3sTACAAYctyZZTXuY/jlG7yvvNzNMvR0vkGzGDptVbGDa4ZrvPc5SjKu0Jt1AiPT8psMimTMhunSXxSZdkpmZQZTcl0GqdtODCHFX5g/Btv0D+P92M74YCb63fCgjNB7RtX2S8EVoMAjhXd1b5YCsE5uAnO3Tv5aZshmcTtd0T74b95Lu/+ALYOciIlCgAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=3c1a3a972d3413107f448b366c33724b"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <generation_source/>
+        <order>12</order>
+        <parent_ui_id>38b1307c-36af-42e2-8227-8e869c0dbe08</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>f01a3a972d3413107f448b366c33724c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>7af69866-e64c-4d2c-a1b4-0ef023720fc0</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVXU/bMBT9K5Wfoypp0lL6NlFV2sRAoogXgiLHdoo3x/b8AXRV//tuEqdUgFiReFi1vPl+5Zzje69vN4hTNEMZo3FymkxImqTpKI5H0ywpJ2mZjGiKGUtQhCSuGUQaRpShcH7AwjeGzebMMOwYLZIh8cYw6bZb8FNutcDrmxAGFnLPBQU/mt3eRUhjAxUdM2i2eeE6FJLAJRMQetVjeonRrXVzpor4GnAVvDeeh8x58Ay+zsEDSQ2cJI4Qe3JMUgZAKiwsi1CNJcVOmTWaOePBAKTppRTrXcQ9l64jWuMny3/Dn7O4iasYMCNBhN2xCAJ15mqOHV5CZeK82emlOGG204SyCnvhzvZtXcCldlzJLsXhUvTZSvhaXnSKoF2BvfvwFkAw3fBskHe0quW9erzqQS64bCUJFIUiWOxO2DnDS+8aOBvEBGs1rrHWXK4KbdQDb5MBSj1cCTgMK6Ee4Z+Wr+QQkwb3EFTFwwXY5635BhvekPgOZSB5GyG7tmcCW/tMBTQsfvkGSUcsUChaFVoJirYTmmRiuHZf4FcPLADfRqHpy/F7HUZOnxtqr+Zz4z8VVpKC4Fp7qz0ULn4obyRbFw7bn68n4FvnHVx33o9NwwFY+2m4bnvgbexhIF7ZzvdzBxedI4zD+NPGYXpM4xBoHP08/G0K4tG7e3avk9rGt3sTACAAYctyZZTXuY/jlG7yvvNzNMvR0vkGzGDptVbGDa4ZrvPc5SjKu0Jt1AiPT8psMimTMhunSXxSZdkpmZQZTcl0GqdtODCHFX5g/Btv0D+P92M74YCb63fCgjNB7RtX2S8EVoMAjhXd1b5YCsE5uAnO3Tv5aZshmcTtd0T74b95Lu/+ALYOciIlCgAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=f01a3a972d3413107f448b366c33724c"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <generation_source/>
+        <order>14</order>
+        <parent_ui_id>09cc3da4-7a17-4de3-87c8-521a366ff185</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>b81a3a972d3413107f448b366c33724c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>aa22afcc-5f2a-4d30-9afc-df2451769d2f</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVXU/bMBT9K5Wfoypp0lL6NlFV2sRAoogXgiLHdoo3x/b8AXRV//tuEqdUgFiReFi1vPl+5Zzje69vN4hTNEMZo3FymkxImqTpKI5H0ywpJ2mZjGiKGUtQhCSuGUQaRpShcH7AwjeGzebMMOwYLZIh8cYw6bZb8FNutcDrmxAGFnLPBQU/mt3eRUhjAxUdM2i2eeE6FJLAJRMQetVjeonRrXVzpor4GnAVvDeeh8x58Ay+zsEDSQ2cJI4Qe3JMUgZAKiwsi1CNJcVOmTWaOePBAKTppRTrXcQ9l64jWuMny3/Dn7O4iasYMCNBhN2xCAJ15mqOHV5CZeK82emlOGG204SyCnvhzvZtXcCldlzJLsXhUvTZSvhaXnSKoF2BvfvwFkAw3fBskHe0quW9erzqQS64bCUJFIUiWOxO2DnDS+8aOBvEBGs1rrHWXK4KbdQDb5MBSj1cCTgMK6Ee4Z+Wr+QQkwb3EFTFwwXY5635BhvekPgOZSB5GyG7tmcCW/tMBTQsfvkGSUcsUChaFVoJirYTmmRiuHZf4FcPLADfRqHpy/F7HUZOnxtqr+Zz4z8VVpKC4Fp7qz0ULn4obyRbFw7bn68n4FvnHVx33o9NwwFY+2m4bnvgbexhIF7ZzvdzBxedI4zD+NPGYXpM4xBoHP08/G0K4tG7e3avk9rGt3sTACAAYctyZZTXuY/jlG7yvvNzNMvR0vkGzGDptVbGDa4ZrvPc5SjKu0Jt1AiPT8psMimTMhunSXxSZdkpmZQZTcl0GqdtODCHFX5g/Btv0D+P92M74YCb63fCgjNB7RtX2S8EVoMAjhXd1b5YCsE5uAnO3Tv5aZshmcTtd0T74b95Lu/+ALYOciIlCgAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=b81a3a972d3413107f448b366c33724c"/>
+    <sys_hub_sub_flow_instance_v2 action="delete_multiple" query="flow=681af6972d3413107f448b366c3372dd"/>
+    <sys_hub_flow_logic_instance_v2 action="delete_multiple" query="flow=681af6972d3413107f448b366c3372dd^sys_idNOT INb41a3a972d3413107f448b366c33721c,fc1a3a972d3413107f448b366c33721d,f81a3a972d3413107f448b366c337244,f81a3a972d3413107f448b366c337245,f81a3a972d3413107f448b366c337246,f81a3a972d3413107f448b366c337247,f81a3a972d3413107f448b366c337248"/>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">a450634721bc53107f4411abf388bd60</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>1</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>b41a3a972d3413107f448b366c33721c</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VTW/bMAz9K4XOhmE7TbDmVqQoMKBbgbboZSsMWpITYbLkSXLSzMh/H+mPJGizj6I77hJEj9TjI8UHt8w2oW6Cf7CX3qulYfMvTxFThjD83zIDlWRzxq0RKihr8g6I2Bp0Q4FLUSm8aY0/u0MuZZYYFMrXGraPv8vhK6WFk0PFGhzyBunYvH0RUgIpygTK9IKnfJLNJlmSZB/O02I2KdJMTEDCBAk1FFJj6mKUenbTIdEvewjbmnAfXC+JzjcDy/0IWidIVZpETD4HaYREPSVoLyNWgREQrNvuESdB3Bp9AFbKBKRjlPzs1Q8smE2nlFhKbJHLPrg/5sPseri8ggAopeGhcUMqX1nFpe+HI2QJjQ6LY6xPuK2p1f5KgEKPt61uKvO5nwjbE4xPhUjjUYSsqVOSPvRR3q/s5m5Uea1MN5UhqC0HvT9BwNkVTSA9LZNaVkiUV1DXONG8dnatusuopYqXGg9xqe0Gi9IGxsBJeIyDhfga8asOfgSnqItPSIOXe5kFeMXzbluRDsck2S5ifusXGrw/NInTzb83JLFveWgu7+dDV7hTdbjEyms59LGLXi//0d637QLfOkiRpzFvHE4lxLjExMrBy5h+clqo3e5rkyQTAaMJXvvjXVxv89EFTMtpmkxP++h8dspHJxz0RvNkfzAPvdxfeidJkv/mebd5lM/7lR9664r/Q+88kVH6mvtZc0Ub+0DYx/H7QoEtLpfix9DGum/U1AHb/QQarTS2qQYAAA==</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">7c50634721bc53107f4411abf388bd95</block>
+        <comment/>
+        <connected_to>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>3</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>fc1a3a972d3413107f448b366c33721d</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>e49594f1-09d6-42ca-a8a4-866569597a33</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1Vy27bMBD8lYBnQZDkJmhzC5wGKJA2QBLk0gbCiqJsohSp8uFHBf97d0XJNpr0heTYi2HOLndnhrtQz0zwXfDu3lw4JxeanX9+TJjUhOH/nmloBTtn3Ohaeml0OQAJW4EKFHi/gVZqoNDJLRaTeoHRWrpOwfbht0l8KVVtxdizA4uVvbDsvP8pJGus0WTQ5O94zmfF2azIsuLtm7w6m1V5Uc9AQIEFFVRCYep8IntyPSDJL1X4bUe48zZSovP1WOVuAo2tiVWeJUxsvNC1QD4NKCcS1oKuwRu73SNWQH2j1QFYSu2xHKPkjZPfsWFxekqJjUCJXMTg/liO5kW4uQQPSCVwH+yYypdGcuGiObVoICg/P8Ziwk1HUuMVD5WabhsVWv0pOsL2Baa3QiQ4JCE6UkrURx3N3dKsbyeWV1IProxBZTio/Qk8elcFT3x6JpRosVDZQteho2VnzUoOl5FLmy4UHtJGmTU2pRlMgRPxFI2F9ArxywF+ACtJxUcsg5cjzQqc5OUwr1gObRJslzC3dXMFzh1Eorvlt0AUo+RRXBn9oSvcys5fYOeVGHXskqfjfzT5fT/Ht/aiLvOUB4uu+BSHmKpycCKln5IGarf7ErJsVovDFjxdkRdWe9Vdyp/bpWe26B8XqPjDAtHr/eX+ZFn2f4FevEDSlXHsR21D81fcn0dalthz7zWXDqndE/Zh+spQYIvDJfkxtDb2K4k6YLsfirFLga8GAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">7050634721bc53107f4411abf388bd98</block>
+        <comment/>
+        <connected_to>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>5</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>f81a3a972d3413107f448b366c337244</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>faff7331-a7dd-4530-bd08-9a1c9ea27ac3</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VTW/bMAz9K4XOhmE7a7HlVqQIMKBbgbboZSsMWqIbYbLl6SNpZuS/j7LsJFgz7KvHXYLoUXx8fCLhnmnvOu/svb60Vj61bP7pMWGyDRj971kLDbI547oV0kndlgOQsDUoHwJLRHt2SyyyfSJYSNsp2D6cjvKVVMLgWKUDQ1wODZv3P4SkoOQ6gzp/x3M+Ky5mRZYVb9/k1cWsygsxA4SCCBVUqOjqYpJ3dj0gyU91u20XcOtMlBTO1yPL3QRqI4KqPEsYPjtsBZKeGpTFhDXQCnDabPeIQRA3rToAK9k6omPh8rOV36hgcX4eLtZILXKMwf2xHF2LcH0FDkiK586b8SpfacnRRnME1uCVWxxj8cJNF1qNKQ4qNWVr5Zv2Y3SE7QmmRyLEWxKBXeg0SB/7qO9WenM7qVzKdnBlDCrNQe1P4Mi7yrugp2eosCGisoGuI0fLzui1HJJJS5M+KTqktdIbKhqmLgUehKdkLKRLwq8G+AGMDF18IBpKjjIrsJKXw4QSHdmEbJcwu7ULBdYemiR3y68+SIwtj82V0Z+Qwo3s3CVVXuPYxy55OfBHs973C3prh6LMU+4NueJSGuLAysFiGn7KMFC73WefZTNRI77cib9kedXdyU/tzomt+cOFKX6xMOG1fnNfsiz7vzD/vDDSlnHMx96G4q+4L49hOWLNvddcWpJ2H7D303ckBLY0XJIfQxttvoSmDtjuOwP0QBmRBgAA</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">7450634721bc53107f4411abf388bd9a</block>
+        <comment/>
+        <connected_to>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>7</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>f81a3a972d3413107f448b366c337245</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>bb696fe6-9895-44ec-942d-c4500277a0b6</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VTW/bMAz9K4XOhmE7a7HlVqQoNqBbgbboZSsMWpITYbLkSXLSzMh/H2nZSbC22FePuwTRo0g+PvHBPbNdaLvg7+y592pp2PzzQ8KUIQz/98xAI9mccWuECsqacgAStgbdUeC99UHqkxuso8wSA0L5VsP2/qU4XyktnBw7teCwXpCOzfufQkpgep1Bnb/jOZ8VZ7Miy4q3b/LqbFblhZiBhAILaqikxquLieLJ1YAkL3IP25ZwH1ykROerscrtBFoniFWeJUw+BmmERD41aC8T1oAREKzb7hEnQVwbfQBWygQsx+jyo1ffsWFxekoXa4kjchmD+2M56hbh+gICIJWOh86NV/nKKi59FEfIGjodFsdYvHDd0qgxJUClp2yru8Z8ioqwfYHpmRDpPJKQLU1K1Mc56tuV3dxMLC+VGVQZg9py0PsTBNSu6gLx6ZnUssFCZQNti4qWrbNrNSQjlyZdajyktbYbbEqblwIn4ikKC+kl4hcDfA9O0RQfsQwmR5oVeMXLYUuxHMok2S5hfusXGrw/DInqlt86ohhHHocroz6Uwp1qwzl2Xstxjl3ydOmP9r3vF/jWQYoyT3nnUJWQ4hJTVQ5epvRT0kLtdl+6LJuJ1WCAp8b4+0Kv6qD8OQc9450/tE3xC9vQm/2ma7Is+2+bf7aN8mVc9nG2ofkruuaBLBJ77rXmyiO1O8I+TF8UCmxxuRQ/hjbWfaWhDtjuB5zpo8ubBgAA</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">7850634721bc53107f4411abf388bd9c</block>
+        <comment/>
+        <connected_to>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>9</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>f81a3a972d3413107f448b366c337246</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>b5bd5b63-2f13-4ea3-897a-525a230049c9</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXWvbMBT9K0XPxtjOWra8lZTCoFuhLX3ZirmW5ERMljxJTpqZ/Pfda9lJaLsv2se9hOhIOvfco3twz2wX2i74O3vuvVoaNv/ykDBlCMP/PTPQSDZn3BqhgrKmHICErUF3tLGQLqhacQjy5AbJlFnirlC+1bC9/+0hvlJaODnWbMEhc5COzfsnW0ogR51BnX/gOZ8VZ7Miy4r37/LqbFblhZiBhAIJNVRSU7lJ7MnVgCS/7CJsW8J9cFESra9GltsJtE6QqjxLmHwM0giJemrQXiasASMgWLfdI06CuDb6AKyUCUjH6PCjVz+wYHF6SgdriS1yGTf3y3I0L8L1BQRAKR0PnRuP8pVVXPpojpA1dDosjrF44LqlVuOVAJWeblvdNeZzdITtCaa3QqTzKEK21ClJH/uob1d2czOpvFRmcGXc1JaD3q8goHdVF0hPz6SWDRKVDbQtOlq2zq7VcBm1NOlS4yKttd1gUZrBFDgJT9FYSC8Rvxjge3CKuviENHg5yqzAK14O84p0aJNku4T5rV9o8P7QJLpbfu9IYmx5bK6M/tAV7lQbzrHyWo597JLn4380+X2/wLcOUpR5yjuHroQUh5hYOXiZ0k9JA7Xbfe2ybCb4IQXPI/JKtjfNUv5Sll5I0T8GqPhDgOj1/jI/WZb9D9CrA6R8Gcd+7G0o/ob5eaCwxJp7r7nyKO2OsI/TV4Y2tjhcih9DG+u+UVMHbPcTbhFDWq8GAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">7c50634721bc53107f4411abf388bd9e</block>
+        <comment/>
+        <connected_to>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>11</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>f81a3a972d3413107f448b366c337247</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>38b1307c-36af-42e2-8227-8e869c0dbe08</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXWvbMBT9K0XPxtjOWra8lXQdg26FtvRlK+ZakhMxWXL1kdQz+e+7suwktB3dWB73EqKjq3vPOdLBPdHetd7ZO31urVgqMv/2kBChAob/e6Kg4WROqFZMOKFVOQAJWYP0YeMTV9yAPPmoHr0w3ckNNhRqiRVM2FZCd/9mIV0JyQwfZ7dgcILjhsz7Z1uCYZ86gzr/QHM6K85mRZYV79/l1dmsygs2Aw4FNpRQcYmli4n0ydWAJL9V47o24NaZSCmsr8YutxOoDQus8iwh/MlxxTjyqUFanpAGFAOnTbdDDAd2reQeWAnlsB0JxU9W/MSBxelpKKw5SqQ8bu6W5WhghOsLcIBUPHXejKV0pQXlNprDeA1eusUhFguu2yA1HnFQyem0lr5RX6MjZNdgui9EvEUSvA1KA/VRR3270pubieWlUIMr46bUFORuBQ69q7wLfHrCJW+wUdlA26KjZWv0WgyHkUuTLiUu0lrqDQ4NbzEFGoinaCykl4hfDPA9GBFUfME2eDjSrMAKWg7vFtuhTZxsE2I7u5Bg7V4kuls++kAxSh7FldGfcIQa0bpznLzmo45t8jIGBwno+wXeteOszFPqDbriUnzEoSsFy9PwU4YHtd1+91k2Y8uYhJLHJLyMyhE6HjVT+WuZeiVNfxmk4o0ghVv8wxxlWfY/SP8cJGHL+PxHbcPwI+boIYQmztx5TYVFancB+zx9dcJGh49L0ENoo82PIGqPbX8Bmaw77L8GAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">7050634721bc53107f4411abf388bda1</block>
+        <comment/>
+        <connected_to>6d1ff826-4ba8-4de6-95f2-bfe677620bcd</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="CampusPulse – Journey Task Assignment Automation">681af6972d3413107f448b366c3372dd</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>13</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>f81a3a972d3413107f448b366c337248</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <ui_id>09cc3da4-7a17-4de3-87c8-521a366ff185</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXWvbMBT9K0XPxtjOWra8lZTCoFuhLX3ZirmW5ERMljxJTpqZ/Pfda9lJaLsv2se9hOhIOveco3txz2wX2i74O3vuvVoaNv/ykDBlCMP/PTPQSDZn3BqhgrKmHICErUF3tLGwTatBmXByg1TKLHFPKI/Y9v43R/hKaeHkWK8Fh6xBOjbvn2wpgQx1BnX+ged8VpzNiiwr3r/Lq7NZlRdiBhIKJNRQST0UG4WeXA1I8ksHYdsS7oOLkmh9NbLcTqB1glTlWcLkY5BGSNRTg/YyYQ0YAcG67R5xEsS10Qdgha6RjtHhR69+YMHi9JQO1hItchk398tyjC7C9QUEQCkdD50bj/KVVVz6GI6QNXQ6LI6xeOC6JavxSoBKT7et7hrzOSbC9gTTSyHSeRQhW3JK0kcf9e3Kbm4mlZfKDKmMm9py0PsVBMyu6gLp6ZnUskGisoG2xUTL1tm1Gi6jliZdalyktbYbLEr9lwIn4SkGC+kl4hcDfA9OkYtPSIOXo8wKvOLl0KtIhzFJtkuY3/qFBu8PJjHd8ntHEqPl0VwZ86Er3Kk2nGPltRx97JLnrX/U9X2/wLcOUpR5yjuHqYQUm5hYOXiZ0k9JDbXbfe2ybCb4NAPPx+NVXG86R/lLc/TCBP3j8BR/GB56ub+cnSzL/g/Pq4dH+TK2/OhtKP6Gs/NAgxJr7rPmyqO0O8I+Tl8X2thicyl+DG2s+0amDtjuJzWmhWanBgAA</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=681af6972d3413107f448b366c3372dd"/>
+    <sys_hub_flow_variable action="delete_multiple" query="model=681af6972d3413107f448b366c3372dd"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>current</element>
+        <help/>
+        <hint/>
+        <label>Record</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_681af6972d3413107f448b366c3372dd</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>201af6972d3413107f448b366c3372ee</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>table_name</element>
+        <help/>
+        <hint/>
+        <label>Table Name</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_681af6972d3413107f448b366c3372dd</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:45</sys_created_on>
+        <sys_id>e01af6972d3413107f448b366c3372f9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:45</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_681af6972d3413107f448b366c3372dd"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_681af6972d3413107f448b366c3372dd"/>
+    <sys_hub_flow action="UPDATE">
+        <sys_id>dd09fe0b217853107f4411abf388bdd9</sys_id>
+        <latest_snapshot>681af6972d3413107f448b366c3372dd</latest_snapshot>
+        <compiler_build>glide-australia-02-11-2026__patch3-hotfix1-06-18-2026_06-19-2026_0938.zip</compiler_build>
+        <version_record/>
+    </sys_hub_flow>
+    <sys_flow_trigger_plan action="delete_multiple" query="plan_id=dd09fe0b217853107f4411abf388bdd9^sys_idNOT IN781a3a972d3413107f448b366c337265"/>
+    <sys_flow_trigger_plan action="INSERT_OR_UPDATE">
+        <binding_strategy>com.snc.process_flow.engine.binding.OncePerRecord</binding_strategy>
+        <plan>{"@class":"com.snc.process_flow.engine.serialization.plan_data.ChunkingPlanData","chunk_data":{"table":"sys_flow_trigger_plan","id":"781a3a972d3413107f448b366c337265","name":"plan","plan_signature":null},"plan_data":"CHUNKING_PLAN"}</plan>
+        <plan_id>dd09fe0b217853107f4411abf388bdd9</plan_id>
+        <snapshot>7e9afad72d3413107f448b366c3372a9</snapshot>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-02 08:03:46</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>781a3a972d3413107f448b366c337265</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_overrides/>
+        <sys_scope/>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:03:46</sys_updated_on>
+        <trigger display_value="">b41a3a972d3413107f448b366c337263</trigger>
+    </sys_flow_trigger_plan>
+    <sys_flow_subflow_plan action="delete_multiple" query="plan_id=dd09fe0b217853107f4411abf388bdd9"/>
+</record_update>

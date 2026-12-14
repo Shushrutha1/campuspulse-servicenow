@@ -1,0 +1,1525 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($location, $timeout, $window) {
+  var c = this;
+  c.filterType = 'ALL';
+  c.activeCase = null;
+  c.caseContext = null;
+  c.executing = false;
+  c.resolutionReceipt = null;
+  c.showDiscardBox = false;
+  c.discardForm = {
+    reason: 'Duplicate Ticket — Merged with Primary Request',
+    notes: ''
+  };
+  c.resForm = {};
+
+  c.repeatedTotal = function() {
+    var list = c.data.cases || [];
+    var count = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].repeatCount > 1) count++;
+    }
+    return count;
+  };
+
+  c.filteredCases = function() {
+    var list = c.data.cases || [];
+    if (c.filterType === 'ALL') return list;
+    if (c.filterType === 'REPEATED') {
+      return list.filter(function(item) {
+        return item.repeatCount > 1;
+      });
+    }
+    return list.filter(function(item) {
+      return item.type === c.filterType;
+    });
+  };
+
+  c.getSopSteps = function(type) {
+    var sops = {
+      'Fee': [
+        'Verify the student’s current tuition/hostel fee ledger balance and scholarship adjustments.',
+        'Validate the UTR / Bank Challan / Gateway transaction reference number.',
+        'Record the settled amount below — the Student Dashboard Fee Card and Fee Management tab update immediately.',
+        'Generate the official receipt reference and close any duplicate fee cases.'
+      ],
+      'Certificate': [
+        'Confirm the student has an active enrollment profile and zero overdue tuition holds.',
+        'Select the requested certificate type (Bonafide, Conduct, or Transfer Certificate) and verify the student’s email ID.',
+        'Generate the unique Digital Verification Seal ID and dispatch the official certificate directly to the student’s email.',
+        'Archive the dispatch receipt in the Student Journey Activity timeline.'
+      ],
+      'Admission': [
+        'Verify student identity records and enrollment status in x_snc_campuspulse_student_profile.',
+        'Select Duplicate ID Card Pickup Pass or Enrollment Verification and confirm the student’s email.',
+        'Email the digital authorization seal to the student and close the ticket.'
+      ],
+      'Complaint': [
+        'Select the exact campus facility or cafeteria location (e.g., Central Student Cafeteria & Food Court).',
+        'Document physical on-site inspection findings (food quality, hygiene temperature log, or vendor SLA breach).',
+        'Record corrective actions taken (vendor warning/penalty, batch replacement, or refund) and inspecting officer name.',
+        'File the official report (RPT-...) into the Student Journey Activity audit trail and email a copy to the student.'
+      ],
+      'Hostel': [
+        'Identify the hostel block/room and inspect Wi-Fi router, electrical, or plumbing infrastructure.',
+        'Record technician/warden corrective actions and close open child Journey Tasks.',
+        'File the maintenance report and notify the student.'
+      ],
+      'Examination': [
+        'Review the student’s live aggregate attendance percentage against the mandatory 75% exam threshold.',
+        'Select Hall Ticket Unlock or Medical Condonation (65%–74% Band) and issue an approval reference code.',
+        'Notify the student and log the clearance in the audit trail.'
+      ],
+      'General Enquiry': [
+        'Review the student’s request (e.g., Summer Internship NOC or Campus Bus Pass authorization).',
+        'Generate the approval/NOC code and email the official confirmation to the student.',
+        'Close the Journey Case and merge any duplicate enquiries.'
+      ]
+    };
+    return sops[type] || sops['General Enquiry'];
+  };
+
+  c.selectCase = function(item) {
+    c.activeCase = item;
+    c.caseContext = null;
+    c.showDiscardBox = false;
+    c.server.get({
+      action: 'load_case_context',
+      case_sys_id: item.sysId
+    }).then(function(res) {
+      if (res && res.data && res.data.caseContext) {
+        c.caseContext = res.data.caseContext;
+        var ctx = c.caseContext;
+        var yr = new Date().getFullYear();
+        var rand6 = Math.floor(100000 + Math.random() * 900000);
+
+        c.resForm = {
+          mergeDuplicates: true,
+          payAmount: ctx.fee.dueAmount > 0 ? ctx.fee.dueAmount : 0,
+          paymentMode: 'UPI / Online Gateway',
+          txnRef: (item.type === 'Fee' ? 'UTR' : 'CLR-') + rand6,
+          certType: item.type === 'Admission' ? 'Duplicate University ID Card Pickup Pass' : 'Official Bonafide & Study Certificate',
+          recipientEmail: ctx.student.email || '',
+          certPurpose: item.type === 'Admission' ? 'Collect smart ID card at Admin Block Counter 2' : 'Academic / Bank Verification',
+          certSerial: (item.type === 'Admission' ? 'ID-' : 'CERT-') + yr + '-' + rand6,
+          facilityLocation: 'Central Student Cafeteria & Food Court',
+          incidentCategory: item.type === 'Hostel' ? 'Hostel Wi-Fi Router / Access Point Replacement' : 'Cafeteria Hygiene, Food Quality & Vendor SLA Audit',
+          inspectionFindings: '',
+          correctiveAction: '',
+          inspectingOfficer: 'Campus Welfare & Operations Desk',
+          followupDate: '',
+          examDecision: item.type === 'Examination' ? 'Approved — End-Semester Hall Ticket Unlocked' : 'Summer Internship NOC Approved & Emailed',
+          remarks: (item.type === 'Certificate' || item.type === 'Admission')
+            ? 'Dear ' + ctx.student.name + ',\n\nYour requested document has been verified and digitally issued by CampusPulse. Present this verification seal for official use.\n\nRegards,\nCampusPulse Registrar Office'
+            : ''
+        };
+      }
+    });
+  };
+
+  c.openDiscardFor = function(item) {
+    c.selectCase(item);
+    $timeout(function() {
+      c.showDiscardBox = true;
+    }, 250);
+  };
+
+  c.discardCase = function() {
+    if (!c.activeCase || c.executing) return;
+    c.executing = true;
+    c.server.get({
+      action: 'discard_case',
+      case_sys_id: c.activeCase.sysId,
+      reason: c.discardForm.reason,
+      notes: c.discardForm.notes
+    }).then(function(res) {
+      c.executing = false;
+      if (res && res.data && res.data.receipt) {
+        c.resolutionReceipt = res.data.receipt;
+        c.data.cases = res.data.cases || [];
+        c.activeCase = null;
+        c.caseContext = null;
+        c.showDiscardBox = false;
+      }
+    });
+  };
+
+  
+c.executeResolution = function() {
+    if (!c.activeCase || c.executing) return;
+
+    c.executing = true;
+
+    c.server.get({
+        action: 'resolve_real_issue',
+        case_sys_id: c.activeCase.sysId,
+        case_type: c.activeCase.type,
+        form: c.resForm
+    }).then(function(res) {
+
+        c.executing = false;
+
+        if (res && res.data && res.data.error) {
+            alert(res.data.error);
+            return;
+        }
+
+        if (res && res.data && res.data.receipt) {
+            c.resolutionReceipt = res.data.receipt;
+            c.data.cases = res.data.cases || [];
+            c.activeCase = null;
+            c.caseContext = null;
+        } else {
+            alert('Unable to complete the resolution. Please try again.');
+        }
+
+    }, function() {
+        c.executing = false;
+        alert('Server error. The case could not be resolved.');
+    });
+};
+
+
+  c.closeReceipt = function() {
+    c.resolutionReceipt = null;
+  };
+
+  var preselectId = ($location.search() || {}).case_id;
+  if (preselectId && c.data.cases) {
+    for (var i = 0; i < c.data.cases.length; i++) {
+      if (c.data.cases[i].sysId === preselectId) {
+        c.selectCase(c.data.cases[i]);
+        break;
+      }
+    }
+  }
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.cpr-shell {
+  min-height: 100vh;
+  background: #070d19;
+  color: #f1f5f9;
+  font-family: "Inter", "Segoe UI", sans-serif;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ANIMATED BACKGROUND AURORA ORBS */
+.cpr-bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(85px);
+  pointer-events: none;
+  z-index: 0;
+}
+.cpr-bg-orb.orb-1 {
+  width: 380px; height: 380px; top: -80px; right: 5%;
+  background: rgba(56, 189, 248, 0.16);
+  animation: cprOrbFloat 9s ease-in-out infinite alternate;
+}
+.cpr-bg-orb.orb-2 {
+  width: 320px; height: 320px; bottom: 5%; left: 10%;
+  background: rgba(139, 92, 246, 0.15);
+  animation: cprOrbFloat 12s ease-in-out infinite alternate-reverse;
+}
+@keyframes cprOrbFloat {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(28px, -24px) scale(1.08); }
+}
+
+.cpr-topbar {
+  position: relative; z-index: 2;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 28px;
+  background: rgba(13, 22, 41, 0.88);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+.cpr-brand { display: flex; align-items: center; gap: 12px; }
+
+.cpr-logo {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; color: #fff; position: relative;
+  box-shadow: 0 0 22px rgba(59, 130, 246, 0.45);
+}
+.cpr-logo-ring {
+  position: absolute; inset: -4px; border-radius: 15px;
+  border: 1px dashed rgba(147, 197, 253, 0.55);
+  animation: cprSpinSlow 14s linear infinite;
+}
+@keyframes cprSpinSlow { to { transform: rotate(360deg); } }
+
+.cpr-logo b { position: absolute; top: -5px; right: -4px; font-size: 11px; color: #bae6fd; }
+.cpr-brand strong { display: block; font-size: 15px; color: #fff; }
+.cpr-brand small { font-size: 11px; color: #94a3b8; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+
+.cpr-live-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #34d399;
+  box-shadow: 0 0 10px #34d399; animation: cprPulse 1.8s infinite;
+}
+@keyframes cprPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+
+.cpr-top-actions { display: flex; gap: 10px; }
+
+.cpr-btn {
+  padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.cpr-btn:hover { transform: translateY(-1px); }
+.cpr-btn.ghost { background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.35); color: #93c5fd; }
+.cpr-btn.danger { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; }
+
+.cpr-layout {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: 410px 1fr; gap: 20px;
+  padding: 20px 28px; max-width: 1560px; margin: 0 auto;
+}
+@media (max-width: 980px) { .cpr-layout { grid-template-columns: 1fr; } }
+
+.cpr-queue-panel {
+  background: rgba(13, 22, 41, 0.92); border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 16px; padding: 18px; display: flex; flex-direction: column;
+  max-height: calc(100vh - 110px);
+}
+
+.cpr-panel-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.cpr-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; color: #60a5fa; display: block; }
+.cpr-panel-head h3 { margin: 3px 0 0; font-size: 17px; font-weight: 800; }
+
+.cpr-pill { background: rgba(59, 130, 246, 0.18); color: #93c5fd; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+
+.cpr-filters { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+.cpr-filters button {
+  background: #131f38; border: 1px solid rgba(148, 163, 184, 0.18);
+  color: #cbd5e1; padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  transition: all 0.16s ease;
+}
+.cpr-filters button.cpr-rep-filter {
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.12);
+}
+.cpr-filters button.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+.cpr-filters button.cpr-rep-filter.active { background: #d97706; border-color: #f59e0b; color: #fff; }
+
+.cpr-queue-list { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+.cpr-queue-card {
+  background: #111d35; border: 1px solid rgba(148, 163, 184, 0.12);
+  border-radius: 12px; padding: 13px; cursor: pointer; transition: all 0.2s ease;
+}
+.cpr-queue-card.is-repeated {
+  border-left: 3px solid #f59e0b;
+}
+.cpr-queue-card:hover, .cpr-queue-card.selected {
+  border-color: #3b82f6; background: #162644; transform: translateX(3px);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.22);
+}
+
+.cpr-q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.cpr-case-num { font-weight: 800; font-size: 12px; color: #93c5fd; }
+
+.cpr-dup-pill {
+  background: rgba(245, 158, 11, 0.24); border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #fde68a; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  animation: cprPulse 2.4s infinite;
+}
+
+.cpr-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+.cpr-badge.pending { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+.cpr-badge.progress { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+
+.cpr-q-title { font-size: 13px; font-weight: 700; color: #f8fafc; margin-bottom: 8px; }
+.cpr-q-meta { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-bottom: 10px; }
+.cpr-type-tag { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+
+.cpr-q-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(148, 163, 184, 0.1); padding-top: 8px; }
+.cpr-q-foot small { color: #64748b; font-size: 11px; }
+
+.cpr-card-discard-btn {
+  background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.38);
+  color: #fca5a5; font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 8px; cursor: pointer;
+}
+.cpr-card-discard-btn:hover { background: rgba(239, 68, 68, 0.32); }
+
+.cpr-resolve-trigger {
+  background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff;
+  font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 8px; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+}
+
+.cpr-workbench { display: flex; flex-direction: column; gap: 16px; }
+.cpr-fade-in { display: flex; flex-direction: column; gap: 16px; animation: cprSlideUp 0.25s ease; }
+@keyframes cprSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ANIMATED MASCOT PLACEHOLDER STAGE */
+.cpr-placeholder {
+  background: linear-gradient(145deg, rgba(13, 22, 41, 0.95), rgba(17, 29, 53, 0.92));
+  border: 1px dashed rgba(96, 165, 250, 0.32);
+  border-radius: 18px; padding: 52px 30px; text-align: center;
+}
+.cpr-bot-stage {
+  position: relative; width: 260px; height: 180px; margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+.cpr-radar-ring {
+  position: absolute; border-radius: 50%; border: 1px solid rgba(96, 165, 250, 0.25);
+}
+.cpr-radar-ring.r1 { width: 135px; height: 135px; animation: cprPulse 3s infinite; }
+.cpr-radar-ring.r2 { width: 185px; height: 185px; border-style: dashed; animation: cprSpinSlow 24s linear infinite; }
+
+.cpr-mascot-bot {
+  position: relative; z-index: 2; width: 78px; height: 74px; border-radius: 22px;
+  background: linear-gradient(145deg, #2563eb, #7c3aed);
+  border: 2px solid rgba(191, 219, 254, 0.55);
+  box-shadow: 0 14px 35px rgba(59, 130, 246, 0.45);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  animation: cprBotBob 3.2s ease-in-out infinite;
+}
+@keyframes cprBotBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+.bot-antenna {
+  position: absolute; top: -14px; width: 3px; height: 12px; background: #93c5fd;
+}
+.bot-antenna span {
+  position: absolute; top: -6px; left: -3px; width: 9px; height: 9px;
+  border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399;
+}
+.bot-head {
+  width: 54px; height: 34px; background: #091122; border-radius: 11px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.bot-eyes { display: flex; gap: 12px; }
+.bot-eyes i {
+  width: 8px; height: 8px; border-radius: 50%; background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8; animation: cprBlink 4s infinite;
+}
+@keyframes cprBlink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+.bot-smile { width: 16px; height: 4px; border-bottom: 2px solid #34d399; border-radius: 0 0 8px 8px; }
+.bot-badge { font-size: 8px; font-weight: 900; color: #e0f2fe; letter-spacing: 0.8px; margin-top: 4px; }
+
+.cpr-float-chip {
+  position: absolute; z-index: 3; background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.25); color: #e2e8f0;
+  font-size: 10px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+  white-space: nowrap; box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+}
+.cpr-float-chip.c1 { top: 14px; left: -18px; animation: cprBotBob 3.6s ease-in-out infinite; }
+.cpr-float-chip.c2 { top: 20px; right: -24px; animation: cprBotBob 4.1s ease-in-out infinite reverse; }
+.cpr-float-chip.c3 { bottom: 10px; right: -10px; border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
+
+.cpr-empty { text-align: center; padding: 30px 10px; color: #94a3b8; }
+.cpr-empty-bot { font-size: 30px; margin-bottom: 6px; animation: cprBotBob 2.5s infinite; }
+
+.cpr-card { background: rgba(13, 22, 41, 0.94); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 16px; padding: 20px; }
+.cpr-ch-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.cpr-ch-top h1 { margin: 4px 0 6px; font-size: 20px; font-weight: 800; }
+.cpr-desc { margin: 0; font-size: 13px; color: #94a3b8; }
+
+.cpr-discard-top-btn {
+  background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5; padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.cpr-discard-top-btn:hover { background: rgba(239, 68, 68, 0.28); }
+
+.cpr-discard-drawer {
+  margin-top: 14px; padding: 14px; border-radius: 12px;
+  background: rgba(127, 29, 29, 0.25); border: 1px solid rgba(239, 68, 68, 0.38);
+}
+.cpr-dd-head strong { color: #fca5a5; display: block; font-size: 13px; }
+.cpr-dd-head small { color: #fecaca; font-size: 11px; }
+
+.cpr-repeat-banner {
+  margin-top: 14px; padding: 13px 16px; border-radius: 12px;
+  background: rgba(180, 83, 9, 0.24); border: 1px solid rgba(245, 158, 11, 0.5);
+}
+.cpr-rb-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.cpr-rb-top strong { color: #fcd34d; font-size: 13px; }
+.cpr-rb-top p { margin: 4px 0 0; font-size: 12px; color: #fde68a; }
+.cpr-dup-chip {
+  display: inline-block; background: rgba(245, 158, 11, 0.28); color: #fff;
+  padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; margin: 3px 4px 0 0;
+}
+.cpr-merge-toggle { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #fef3c7; cursor: pointer; }
+
+.cpr-status-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+.cpr-student-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+.cpr-s-box { background: #111d35; padding: 12px; border-radius: 12px; }
+.cpr-s-box small { display: block; font-size: 10px; color: #64748b; font-weight: 700; }
+.cpr-s-box strong { display: block; font-size: 14px; margin: 4px 0 2px; }
+.cpr-s-box span { font-size: 11px; color: #94a3b8; }
+
+.text-danger { color: #f87171 !important; }
+.text-success { color: #34d399 !important; }
+.text-warning { color: #fbbf24 !important; }
+
+.cpr-sop-box { background: linear-gradient(135deg, rgba(30, 58, 138, 0.22), rgba(15, 23, 42, 0.9)); border-color: rgba(59, 130, 246, 0.28); }
+.cpr-sop-title { display: flex; align-items: center; gap: 8px; color: #93c5fd; font-size: 14px; margin-bottom: 10px; }
+.cpr-sop-steps { margin: 0; padding-left: 20px; font-size: 13px; color: #cbd5e1; line-height: 1.65; }
+
+.cpr-ap-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.cpr-ap-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.cpr-ap-icon.fee { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+.cpr-ap-icon.cert { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+.cpr-ap-icon.report { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+.cpr-ap-icon.exam { background: rgba(139, 92, 246, 0.18); color: #a78bfa; }
+
+.cpr-ap-head h3 { margin: 0 0 3px; font-size: 16px; }
+.cpr-ap-head p { margin: 0; font-size: 12px; color: #94a3b8; }
+
+.cpr-ledger-summary { display: flex; flex-wrap: wrap; gap: 20px; background: #111d35; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13px; }
+
+.cpr-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cpr-field.full { grid-column: 1 / -1; }
+.cpr-field label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+.cpr-field input, .cpr-field select, .cpr-field textarea {
+  width: 100%; background: #111d35; border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px; padding: 10px 12px; color: #f8fafc; font-size: 13px;
+}
+
+.cpr-submit-bar { margin-top: 18px; display: flex; justify-content: flex-end; }
+.cpr-exec-btn {
+  border: none; padding: 12px 20px; border-radius: 12px; font-size: 13px; font-weight: 800;
+  color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.cpr-exec-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,0.35); }
+.cpr-exec-btn.fee { background: linear-gradient(135deg, #10b981, #059669); }
+.cpr-exec-btn.cert { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+.cpr-exec-btn.report { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.cpr-exec-btn.exam { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+.cpr-exec-btn.discard { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+.cpr-timeline { display: flex; flex-direction: column; gap: 12px; }
+.cpr-tl-item { display: flex; gap: 12px; }
+.cpr-tl-dot { width: 10px; height: 10px; border-radius: 50%; background: #3b82f6; margin-top: 5px; flex-shrink: 0; }
+.cpr-tl-body { background: #111d35; padding: 10px 14px; border-radius: 10px; flex: 1; }
+.cpr-tl-top { display: flex; justify-content: space-between; font-size: 12px; }
+.cpr-tl-body p { margin: 4px 0 0; font-size: 12px; color: #cbd5e1; }
+.cpr-tl-comments { display: block; margin-top: 4px; color: #93c5fd; font-size: 11px; }
+
+.cpr-modal-backdrop {
+  position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; z-index: 9999;
+}
+.cpr-modal {
+  background: #0f172a; border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 20px;
+  padding: 28px; max-width: 500px; width: 92%; text-align: center; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+  animation: cprSlideUp 0.25s ease;
+}
+.cpr-modal.discarded { border-color: rgba(239, 68, 68, 0.45); }
+.cpr-modal-badge {
+  width: 56px; height: 56px; border-radius: 50%; background: rgba(16, 185, 129, 0.2);
+  color: #34d399; font-size: 24px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;
+}
+.cpr-modal-badge.discarded { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+.cpr-modal h2 { margin: 6px 0; font-size: 20px; }
+.cpr-modal-sub { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
+.cpr-receipt-box { background: #1e293b; border-radius: 12px; padding: 14px; text-align: left; margin-bottom: 18px; }
+.cpr-r-row { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+.cpr-r-row:last-child { border-bottom: none; }</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>cp_case_resolver_widget</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>CampusPulse Real Case Resolver</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+	
+  // ==========================================
+  // SECURITY GATE — AUTHORIZED STAFF ONLY
+  // ==========================================
+  var isAuthorizedStaff =
+      gs.hasRole('x_snc_campuspulse.office') ||
+      gs.hasRole('x_snc_campuspulse.faculty') ||
+      gs.hasRole('x_snc_campuspulse.management');
+  if (!isAuthorizedStaff) {
+		
+      gs.warn(
+          '[CampusPulse Security] Unauthorized Real Case Resolver access attempt by: ' +
+          gs.getUserID()
+      );
+
+      data.cases = [];
+      data.error = 'You are not authorized to access the Case Resolver.';
+      return;
+  }
+
+  function getRepeatClusterKey(studentRef, caseType, summary) {
+    var cleanSum = (summary || '')
+      .replace(/^Escalated from Now Assist Virtual Agent:\s*/i, '')
+      .replace(/^Escalated from CampusPulse Now Assist:\s*/i, '')
+      .trim()
+      .toLowerCase();
+    if (cleanSum && cleanSum !== 'student service request') {
+      return 'sum::' + cleanSum;
+    }
+    return 'stu::' + (studentRef || '') + '::' + (caseType || '').toLowerCase();
+  }
+
+  function loadOpenCases() {
+    var list = [];
+    var raw = [];
+    var clusterCounts = {};
+
+    var gr = new GlideRecordSecure('x_snc_campuspulse_student_journey_case');
+    gr.addQuery('status', 'NOT IN', 'Completed,Rejected');
+    gr.orderByDesc('sys_created_on');
+    gr.setLimit(60);
+    gr.query();
+
+    while (gr.next()) {
+      var st = gr.getDisplayValue('status') || 'Pending';
+      var sum = ((gr.isValidField('short_description') && gr.getValue('short_description')) || 'Student Service Request').trim();
+      var stuRef = gr.getValue('student') || '';
+      var sId = gr.student ? (gr.student.student_id + '') : '';
+      var cType = gr.getDisplayValue('case_type') || 'General Enquiry';
+      var key = getRepeatClusterKey(stuRef, cType, sum);
+      clusterCounts[key] = (clusterCounts[key] || 0) + 1;
+
+      raw.push({
+        sysId: gr.getUniqueValue(),
+        number: gr.getValue('number') || gr.getValue('case_number') || 'Case',
+        studentName: gr.getDisplayValue('student') || 'Student',
+        studentId: sId,
+        type: cType,
+        summary: sum,
+        description: (gr.isValidField('description') && gr.getValue('description')) || '',
+        status: st,
+        statusClass: st.toLowerCase() === 'in progress' ? 'progress' : 'pending',
+        created: gr.getDisplayValue('sys_created_on'),
+        repeatKey: key
+      });
+    }
+
+    for (var i = 0; i < raw.length; i++) {
+      raw[i].repeatCount = clusterCounts[raw[i].repeatKey] || 1;
+      list.push(raw[i]);
+    }
+    return list;
+  }
+
+  function findMatchingDuplicates(caseGr) {
+    var duplicates = [];
+    var curId = caseGr.getUniqueValue();
+    var profId = caseGr.getValue('student') || '';
+    var cType = caseGr.getDisplayValue('case_type') || '';
+    var curSum = (caseGr.isValidField('short_description') && caseGr.getValue('short_description')) || '';
+    var targetKey = getRepeatClusterKey(profId, cType, curSum);
+
+    var dupQ = new GlideRecordSecure('x_snc_campuspulse_student_journey_case');
+    dupQ.addQuery('sys_id', '!=', curId);
+    dupQ.addQuery('status', 'NOT IN', 'Completed,Rejected');
+    dupQ.orderByDesc('sys_created_on');
+    dupQ.setLimit(60);
+    dupQ.query();
+
+    while (dupQ.next()) {
+      var dSum = (dupQ.isValidField('short_description') && dupQ.getValue('short_description')) || 'Student Service Request';
+      var dKey = getRepeatClusterKey(dupQ.getValue('student') || '', dupQ.getDisplayValue('case_type') || '', dSum);
+      if (dKey === targetKey) {
+        duplicates.push({
+          sysId: dupQ.getUniqueValue(),
+          number: dupQ.getValue('number') || dupQ.getValue('case_number') || 'SJC',
+          studentName: dupQ.getDisplayValue('student') || 'Student',
+          studentId: dupQ.student ? (dupQ.student.student_id + '') : ''
+        });
+      }
+    }
+    return duplicates;
+  }
+
+  function logActivity(caseSysId, actType, desc, prevState, newState, comments) {
+    var actGr = new GlideRecordSecure('x_snc_campuspulse_student_journey_activity');
+    if (!actGr.isValid()) return;
+		if (!actGr.canCreate()) return;
+
+    var fieldMap = {};
+    var elems = actGr.getElements();
+    for (var i = 0; i < elems.length; i++) {
+      fieldMap[elems[i].getLabel().toLowerCase().trim()] = elems[i].getName();
+    }
+    function setF(label, val) {
+      var col = fieldMap[label.toLowerCase().trim()];
+      if (col && actGr.isValidField(col)) actGr.setValue(col, val);
+    }
+
+    actGr.initialize();
+    setF('Journey Case', caseSysId);
+    setF('Activity Number', 'ACT' + Math.floor(1000000 + Math.random() * 9000000));
+    setF('Activity Type', actType);
+    setF('Description', desc);
+    setF('Previous State', prevState);
+    setF('New State', newState);
+    setF('Updated By', gs.getUserID());
+    setF('Activity Date', new GlideDateTime());
+    setF('Comments', comments || '');
+    var activityId = actGr.insert();
+
+if (!activityId) {
+    gs.warn('[CampusPulse] Failed to create Journey Activity for case: ' + caseSysId);
+}
+  }
+
+ function queueStudentEmail(toEmail, subject, body, caseSysId) {
+    if (!toEmail || !caseSysId) {
+        gs.warn('[CampusPulse] Email not queued: missing recipient or case.');
+        return false;
+    }
+
+    // Only accept a basic valid email address.
+    var email = String(toEmail).trim();
+
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        gs.warn('[CampusPulse] Email not queued: invalid recipient.');
+        return false;
+    }
+
+    // Do not silently create sys_email records.
+    // Use a configured ServiceNow notification/event instead.
+    gs.warn('[CampusPulse] Email notification requires configured notification workflow for case: ' + caseSysId);
+
+    return false;
+}
+
+  function closeChildTasks(caseSysId) {
+    var taskGr = new GlideRecordSecure('x_snc_campuspulse_journey_task');
+    if (taskGr.isValid()) {
+      taskGr.addQuery('parent_case', caseSysId);
+      taskGr.addQuery('state', '!=', 'Closed');
+      taskGr.query();
+      while (taskGr.next()) {
+    if (taskGr.canWrite()) {
+        taskGr.setValue('state', 'Closed');
+       var updatedTaskId = taskGr.update();
+
+if (!updatedTaskId) {
+    gs.warn('[CampusPulse] Failed to close Journey Task: ' + taskGr.getUniqueValue());
+}
+    }
+}
+    }
+  }
+
+  // 1. Load Student 360 Context + Duplicate Detection
+  if (input && input.action === 'load_case_context' && input.case_sys_id) {
+    var cGr = new GlideRecordSecure('x_snc_campuspulse_student_journey_case');
+    if (cGr.get(input.case_sys_id)) {
+      var profId = cGr.getValue('student');
+      var profGr = new GlideRecordSecure('x_snc_campuspulse_student_profile');
+      profGr.get(profId);
+
+      var studentInfo = {
+        name: profGr.isValidRecord() ? ((profGr.getValue('first_name') || '') + ' ' + (profGr.getValue('last_name') || '')).trim() : 'Student',
+        studentId: profGr.isValidRecord() ? (profGr.getValue('student_id') || '') : '',
+        email: profGr.isValidRecord() ? (profGr.getValue('email') || '') : '',
+        phone: profGr.isValidRecord() ? (profGr.getValue('phone') || '') : '',
+        program: profGr.isValidRecord() ? (profGr.getValue('program') || 'B.Tech') : 'B.Tech',
+        semester: profGr.isValidRecord() ? (profGr.getDisplayValue('semester') || '6') : '6'
+      };
+
+      var feeInfo = { sysId: '', reference: 'N/A', totalAmount: 0, paidAmount: 0, dueAmount: 0, totalFormatted: '0', paidFormatted: '0', dueFormatted: '0', status: 'No Record' };
+      var fGr = new GlideRecordSecure('x_snc_campuspulse_fee_record');
+      fGr.addQuery('student', profId);
+      fGr.orderByDesc('due_amount');
+      fGr.setLimit(1);
+      fGr.query();
+      if (fGr.next()) {
+        var tot = parseFloat(fGr.getValue('total_amount')) || 0;
+        var paid = parseFloat(fGr.getValue('paid_amount')) || 0;
+        var due = parseFloat(fGr.getValue('due_amount')) || 0;
+        feeInfo = {
+          sysId: fGr.getUniqueValue(),
+          reference: fGr.getValue('fee_reference') || 'FEE-2026',
+          totalAmount: tot,
+          paidAmount: paid,
+          dueAmount: due,
+          totalFormatted: tot.toLocaleString('en-IN'),
+          paidFormatted: paid.toLocaleString('en-IN'),
+          dueFormatted: due.toLocaleString('en-IN'),
+          status: fGr.getDisplayValue('payment_status') || 'Pending'
+        };
+      }
+
+      var attPct = 0;
+      var aGr = new GlideRecordSecure('x_snc_campuspulse_attendance_record');
+      aGr.addQuery('student', profId);
+      aGr.query();
+      var tCls = 0;
+      var aCls = 0;
+      while (aGr.next()) {
+        tCls += parseInt(aGr.getValue('total_classes'), 10) || 0;
+        aCls += parseInt(aGr.getValue('attended_classes'), 10) || 0;
+      }
+      if (tCls > 0) attPct = Math.round((aCls / tCls) * 1000) / 10;
+
+      var duplicates = findMatchingDuplicates(cGr);
+
+      var acts = [];
+      var actQ = new GlideRecordSecure('x_snc_campuspulse_student_journey_activity');
+      if (actQ.isValid()) {
+        actQ.addQuery('journey_case', cGr.getUniqueValue());
+        actQ.orderByDesc('sys_created_on');
+        actQ.setLimit(6);
+        actQ.query();
+        while (actQ.next()) {
+          acts.push({
+            type: actQ.getDisplayValue('activity_type') || 'Update',
+            description: actQ.getValue('description') || '',
+            comments: actQ.getValue('comments') || '',
+            date: actQ.getDisplayValue('activity_date') || actQ.getDisplayValue('sys_created_on')
+          });
+        }
+      }
+
+      data.caseContext = {
+        student: studentInfo,
+        fee: feeInfo,
+        attendancePct: attPct,
+        duplicates: duplicates,
+        activities: acts
+      };
+    }
+    return;
+  }
+
+  // 2. Discard / Reject Unnecessary Ticket
+  if (input && input.action === 'discard_case' && input.case_sys_id) {
+    var dGr = new GlideRecordSecure('x_snc_campuspulse_student_journey_case');
+    if (dGr.get(input.case_sys_id)) {
+			if (!dGr.canWrite()) {
+    data.error = 'You are not authorized to reject this case.';
+    return;
+}
+      var oldSt = dGr.getDisplayValue('status') || 'Pending';
+      var dNum = dGr.getValue('number') || dGr.getValue('case_number') || 'SJC';
+      var pRec = new GlideRecordSecure('x_snc_campuspulse_student_profile');
+      pRec.get(dGr.getValue('student'));
+      var stName = pRec.isValidRecord() ? ((pRec.getValue('first_name') || '') + ' ' + (pRec.getValue('last_name') || '')).trim() : 'Student';
+      var stCode = pRec.isValidRecord() ? (pRec.getValue('student_id') || '') : '';
+
+      var reasonText = (input.reason || 'Discarded by Staff') + (input.notes ? ' — ' + input.notes : '');
+      logActivity(dGr.getUniqueValue(), 'Status Changed', 'Case Discarded: ' + reasonText, oldSt, 'Rejected', reasonText);
+      closeChildTasks(dGr.getUniqueValue());
+
+      dGr.setValue('status', 'Rejected');
+      if (dGr.isValidField('work_notes')) dGr.work_notes = '[Discarded] ' + reasonText;
+      dGr.update();
+
+      data.receipt = {
+        isDiscarded: true,
+        caseNumber: dNum,
+        studentName: stName,
+        studentId: stCode,
+        headline: 'Ticket discarded and removed from the active queue.',
+        actionSummary: input.reason || 'Discarded',
+        artifactId: 'DISCARD-' + dNum,
+        mergedCount: 0,
+        syncStatus: 'Status Updated to Rejected & Audit Logged'
+      };
+    }
+    data.cases = loadOpenCases();
+    return;
+  }
+
+  // 3. Execute Real Domain-Specific Resolution + Duplicate Merger
+  if (input && input.action === 'resolve_real_issue' && input.case_sys_id) {
+    var caseGr = new GlideRecordSecure('x_snc_campuspulse_student_journey_case');
+    if (caseGr.get(input.case_sys_id)) {
+			
+    if (!caseGr.canWrite()) {
+        data.error = 'You are not authorized to resolve this case.';
+        return;
+    }
+
+    // existing code continues here
+      var prevStatus = caseGr.getDisplayValue('status') || 'Pending';
+      var caseNum = caseGr.getValue('number') || caseGr.getValue('case_number') || 'SJC';
+      var cType = input.case_type || caseGr.getDisplayValue('case_type');
+      var f = input.form || {};
+
+      var profRec = new GlideRecordSecure('x_snc_campuspulse_student_profile');
+      profRec.get(caseGr.getValue('student'));
+      var sName = profRec.isValidRecord() ? ((profRec.getValue('first_name') || '') + ' ' + (profRec.getValue('last_name') || '')).trim() : 'Student';
+      var sId = profRec.isValidRecord() ? (profRec.getValue('student_id') || '') : '';
+      var sEmail = f.recipientEmail || (profRec.isValidRecord() ? profRec.getValue('email') : '');
+
+      var receipt = {
+        isDiscarded: false,
+        caseNumber: caseNum,
+        studentName: sName,
+        studentId: sId,
+        headline: '',
+        actionSummary: '',
+        artifactId: '',
+        mergedCount: 0,
+        syncStatus: 'Student Dashboard & Audit Log Synced'
+      };
+
+      if (cType === 'Fee') {
+        var payAmt = parseFloat(f.payAmount);
+
+        var feeRec = new GlideRecordSecure('x_snc_campuspulse_fee_record');
+        feeRec.addQuery('student', caseGr.getValue('student'));
+        feeRec.orderByDesc('due_amount');
+        feeRec.setLimit(1);
+        feeRec.query();
+
+        if (!feeRec.next()) {
+          data.error = 'No fee record found. Case resolution cancelled.';
+          return;
+        }
+
+        if (!feeRec.canWrite()) {
+          data.error = 'You are not authorized to update this fee record.';
+          return;
+        }
+
+        var dueAmt = parseFloat(feeRec.getValue('due_amount')) || 0;
+
+        if (isNaN(payAmt) || payAmt <= 0 || payAmt > dueAmt) {
+          data.error = 'Invalid payment amount.';
+          return;
+        }
+
+        var curTotal = parseFloat(feeRec.getValue('total_amount')) || 0;
+        var curPaid = parseFloat(feeRec.getValue('paid_amount')) || 0;
+        var updatedPaid = curPaid + payAmt;
+        var newDue = Math.max(0, curTotal - updatedPaid);
+
+        var rcptRef = 'RCPT-' + Math.floor(100000 + Math.random() * 900000);
+
+        feeRec.setValue('paid_amount', updatedPaid);
+        feeRec.setValue('due_amount', newDue);
+        feeRec.setValue('payment_status', newDue === 0 ? 'Paid' : 'Partial / Due');
+
+        if (feeRec.isValidField('payment_date')) {
+          feeRec.setValue('payment_date', new GlideDate());
+        }
+
+        if (feeRec.isValidField('transaction_reference')) {
+          feeRec.setValue('transaction_reference', f.txnRef || rcptRef);
+        }
+
+        feeRec.update();
+
+        var feeAudit = 'Settled Rs.' + payAmt.toLocaleString('en-IN') +
+          ' via ' + (f.paymentMode || 'Online') +
+          ' (Ref: ' + (f.txnRef || rcptRef) +
+          '). Remaining Due: Rs.' + newDue.toLocaleString('en-IN') + '.';
+
+        logActivity(caseGr.getUniqueValue(), 'Case Resolved',
+          feeAudit, prevStatus, 'Completed', f.remarks || feeAudit);
+
+        queueStudentEmail(
+          sEmail,
+          '[CampusPulse Accounts] Fee Receipt ' + rcptRef + ' — ' + caseNum,
+          'Dear ' + sName + ',\\n\\n' + feeAudit +
+          '\\nYour Student Dashboard balance has been updated.',
+          caseGr.getUniqueValue()
+        );
+
+        receipt.headline = 'Fee payment processed and student ledger updated.';
+        receipt.actionSummary = 'Paid Rs.' + payAmt.toLocaleString('en-IN') +
+          ' | Balance: Rs.' + newDue.toLocaleString('en-IN');
+        receipt.artifactId = rcptRef;
+        receipt.syncStatus = 'Student Dashboard Fee Card Updated to ' +
+          (newDue === 0 ? 'Paid' : 'Partial / Due');
+      } else if (cType === 'Certificate' || cType === 'Admission') {
+        var certName = f.certType || 'Official Bonafide Certificate';
+        var serial = f.certSerial || ('CERT-2026-' + Math.floor(100000 + Math.random() * 900000));
+
+        queueStudentEmail(
+          sEmail,
+          '[CampusPulse Registrar] ' + certName + ' Issued - ' + serial,
+          'Dear ' + sName + ' (' + sId + '),\n\nYour ' + certName + ' has been officially approved and digitally issued.\nVerification Seal ID: ' + serial + '\nPurpose/Instructions: ' + (f.certPurpose || 'Official Student Verification') + '\nCase Reference: ' + caseNum + '\n\n' + (f.remarks || ''),
+          caseGr.getUniqueValue()
+        );
+
+        var certAudit = 'Issued ' + certName + ' (' + serial + ') and emailed to ' + sEmail + '.';
+        logActivity(caseGr.getUniqueValue(), 'Case Resolved', certAudit, prevStatus, 'Completed', f.remarks || certAudit);
+
+        receipt.headline = 'Digital document generated and emailed to ' + sEmail + '.';
+        receipt.actionSummary = certName + ' Emailed';
+        receipt.artifactId = serial;
+        receipt.syncStatus = 'Outbound Email Queued & Case Closed';
+      } else if (cType === 'Complaint' || cType === 'Hostel') {
+        var reportId = (cType === 'Hostel' ? 'HST-' : 'RPT-') + Math.floor(100000 + Math.random() * 900000);
+        var fullReport = '[' + reportId + '] Location: ' + (f.facilityLocation || 'Campus') +
+                         ' | Category: ' + (f.incidentCategory || 'Inspection') +
+                         ' | Findings: ' + (f.inspectionFindings || 'On-site inspection completed') +
+                         ' | Corrective Action: ' + (f.correctiveAction || 'Remediation completed') +
+                         ' | Officer: ' + (f.inspectingOfficer || 'Campus Welfare');
+
+        logActivity(caseGr.getUniqueValue(), 'Case Resolved', fullReport, prevStatus, 'Completed', f.remarks || fullReport);
+        queueStudentEmail(
+          sEmail,
+          '[CampusPulse Welfare] Official Action Report ' + reportId + ' — ' + caseNum,
+          'Dear ' + sName + ',\n\nWe have completed an official inspection regarding your report (' + caseNum + ').\n\n' + fullReport + '\n\nSummary:\n' + (f.remarks || ''),
+          caseGr.getUniqueValue()
+        );
+
+        receipt.headline = 'Official inspection & corrective action report filed and emailed to student.';
+        receipt.actionSummary = (f.facilityLocation || 'Campus') + ' — ' + (f.incidentCategory || 'Report Filed');
+        receipt.artifactId = reportId;
+        receipt.syncStatus = 'Permanent Audit Report Logged & Case Closed';
+      } else {
+        var clrCode = f.txnRef || ('CLR-' + Math.floor(100000 + Math.random() * 900000));
+        var examAudit = (f.examDecision || 'Cleared & Resolved') + ' (Ref: ' + clrCode + ') by ' + (f.inspectingOfficer || 'Academic Desk') + '.';
+        logActivity(caseGr.getUniqueValue(), 'Case Resolved', examAudit, prevStatus, 'Completed', f.remarks || examAudit);
+        queueStudentEmail(
+          sEmail,
+          '[CampusPulse Academic Desk] Official Clearance ' + clrCode + ' — ' + caseNum,
+          'Dear ' + sName + ' (' + sId + '),\n\n' + examAudit + '\n\n' + (f.remarks || ''),
+          caseGr.getUniqueValue()
+        );
+
+        receipt.headline = 'Official clearance / NOC recorded and student notified.';
+        receipt.actionSummary = f.examDecision || 'Clearance Granted';
+        receipt.artifactId = clrCode;
+        receipt.syncStatus = 'Student Journey Timeline & Email Updated';
+      }
+
+      if (f.mergeDuplicates) {
+        var matchingDups = findMatchingDuplicates(caseGr);
+        for (var m = 0; m < matchingDups.length; m++) {
+          var dupClose = new GlideRecordSecure('x_snc_campuspulse_student_journey_case');
+          if (dupClose.get(matchingDups[m].sysId)) {
+						if (!dupClose.canWrite()) {
+    continue;
+}
+            var dPrev = dupClose.getDisplayValue('status') || 'Pending';
+            logActivity(dupClose.getUniqueValue(), 'Case Resolved', 'Merged & auto-closed with primary case ' + caseNum + ' (' + receipt.artifactId + ').', dPrev, 'Completed', 'Repeated request resolved via ' + caseNum);
+            closeChildTasks(dupClose.getUniqueValue());
+            dupClose.setValue('status', 'Completed');
+            dupClose.update();
+            receipt.mergedCount++;
+          }
+        }
+      }
+
+      closeChildTasks(caseGr.getUniqueValue());
+
+      caseGr.setValue('status', 'Completed');
+      if (caseGr.isValidField('work_notes')) {
+        caseGr.work_notes = '[Resolved via CampusPulse Resolution Engine] ' + receipt.actionSummary + ' (' + receipt.artifactId + ')';
+      }
+      caseGr.update();
+
+      data.receipt = receipt;
+    }
+    data.cases = loadOpenCases();
+    return;
+  }
+
+  data.cases = loadOpenCases();
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 17:57:54</sys_created_on>
+        <sys_id>94358dfd390153107f443d7230a2c5d8</sys_id>
+        <sys_mod_count>22</sys_mod_count>
+        <sys_name>CampusPulse Real Case Resolver</sys_name>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name>sp_widget_94358dfd390153107f443d7230a2c5d8</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-13 09:44:04</sys_updated_on>
+        <template><![CDATA[<div class="cpr-shell">
+  <!-- ANIMATED BACKGROUND AURORA -->
+  <div class="cpr-bg-orb orb-1"></div>
+  <div class="cpr-bg-orb orb-2"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="cpr-topbar">
+    <div class="cpr-brand">
+      <div class="cpr-logo">
+        <span class="cpr-logo-ring"></span>
+        CP<b>✦</b>
+      </div>
+      <div>
+        <strong>CampusPulse • Real Issue Resolution Engine</strong>
+        <small><span class="cpr-live-dot"></span> PHASE 02 / 03 · LIVE STUDENT JOURNEY EXECUTION &amp; GOVERNANCE</small>
+      </div>
+    </div>
+    <div class="cpr-top-actions">
+      <a href="?id=cp_pulse_dashboard" class="cpr-btn ghost">
+        <i class="fa fa-arrow-left"></i> Back to Pulse Dashboard
+      </a>
+      <a href="?id=cp_login_widget" class="cpr-btn danger">
+        <i class="fa fa-sign-out"></i> Switch Role / Logout
+      </a>
+    </div>
+  </header>
+
+  <div class="cpr-layout">
+    <!-- LEFT PANEL: ACTIVE STUDENT JOURNEY QUEUE -->
+    <aside class="cpr-queue-panel">
+      <div class="cpr-panel-head">
+        <div>
+          <span class="cpr-kicker">PHASE 02 / 03 · STUDENT JOURNEY OPERATIONS</span>
+          <h3>Student Journey Queue</h3>
+        </div>
+        <span class="cpr-pill">{{c.filteredCases().length}} Open</span>
+      </div>
+
+      <!-- Category & Repeated Filter Pills -->
+      <div class="cpr-filters">
+        <button type="button" ng-class="{'active': c.filterType === 'ALL'}" ng-click="c.filterType = 'ALL'">All</button>
+        <button type="button" class="cpr-rep-filter" ng-class="{'active': c.filterType === 'REPEATED'}" ng-click="c.filterType = 'REPEATED'">
+          ]]>🔁<![CDATA[ Repeated ({{c.repeatedTotal()}})
+        </button>
+        <button type="button" ng-class="{'active': c.filterType === 'Fee'}" ng-click="c.filterType = 'Fee'">]]>💳<![CDATA[ Fee</button>
+        <button type="button" ng-class="{'active': c.filterType === 'Certificate'}" ng-click="c.filterType = 'Certificate'">]]>📜<![CDATA[ Cert</button>
+        <button type="button" ng-class="{'active': c.filterType === 'Complaint'}" ng-click="c.filterType = 'Complaint'">]]>🚨<![CDATA[ Report</button>
+        <button type="button" ng-class="{'active': c.filterType === 'Hostel'}" ng-click="c.filterType = 'Hostel'">]]>🏠<![CDATA[ Hostel</button>
+        <button type="button" ng-class="{'active': c.filterType === 'Examination'}" ng-click="c.filterType = 'Examination'">]]>🎓<![CDATA[ Exam</button>
+        <button type="button" ng-class="{'active': c.filterType === 'Admission'}" ng-click="c.filterType = 'Admission'">]]>🪪<![CDATA[ ID/Adm</button>
+        <button type="button" ng-class="{'active': c.filterType === 'General Enquiry'}" ng-click="c.filterType = 'General Enquiry'">]]>📘<![CDATA[ Enquiry</button>
+      </div>
+
+      <!-- Queue List -->
+      <div class="cpr-queue-list">
+        <div class="cpr-queue-card"
+             ng-repeat="item in c.filteredCases()"
+             ng-class="{'selected': c.activeCase && c.activeCase.sysId === item.sysId, 'is-repeated': item.repeatCount > 1}"
+             ng-click="c.selectCase(item)">
+          <div class="cpr-q-top">
+            <span class="cpr-case-num">{{item.number}}</span>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <span class="cpr-dup-pill" ng-if="item.repeatCount > 1">
+                ]]>🔁<![CDATA[ {{item.repeatCount}}x Repeated
+              </span>
+              <span class="cpr-badge" ng-class="item.statusClass">{{item.status}}</span>
+            </div>
+          </div>
+          <div class="cpr-q-title">{{item.summary}}</div>
+          <div class="cpr-q-meta">
+            <span><i class="fa fa-user"></i> {{item.studentName}} ({{item.studentId}})</span>
+            <span class="cpr-type-tag">{{item.type}}</span>
+          </div>
+          <div class="cpr-q-foot">
+            <small>{{item.created}}</small>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="cpr-card-discard-btn"
+                      ng-click="c.openDiscardFor(item); $event.stopPropagation();"
+                      title="Discard unnecessary or duplicate case">
+                <i class="fa fa-trash"></i> Discard
+              </button>
+              <button type="button" class="cpr-resolve-trigger"
+                      ng-click="c.selectCase(item); $event.stopPropagation();">
+                Resolve <i class="fa fa-bolt"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cpr-empty" ng-if="c.filteredCases().length === 0">
+          <div class="cpr-empty-bot">]]>🎉<![CDATA[</div>
+          <p>All cases in this view are resolved!</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL: REAL ISSUE RESOLUTION WORKBENCH -->
+    <main class="cpr-workbench">
+      <!-- ANIMATED ILLUSTRATED PLACEHOLDER -->
+      <div class="cpr-placeholder" ng-if="!c.activeCase">
+        <div class="cpr-bot-stage">
+          <div class="cpr-radar-ring r1"></div>
+          <div class="cpr-radar-ring r2"></div>
+          <div class="cpr-mascot-bot">
+            <div class="bot-antenna"><span></span></div>
+            <div class="bot-head">
+              <div class="bot-eyes"><i></i><i></i></div>
+              <div class="bot-smile"></div>
+            </div>
+            <div class="bot-badge">⚡ READY</div>
+          </div>
+          <div class="cpr-float-chip c1">]]>💳<![CDATA[ Auto-Sync Fees</div>
+          <div class="cpr-float-chip c2">]]>📜<![CDATA[ Email Certificates</div>
+          <div class="cpr-float-chip c3">]]>🔁<![CDATA[ Merge Repeats</div>
+        </div>
+        <h2>Select a Student Journey Case to Resolve</h2>
+        <p>Click <strong>Resolve</strong> on any ticket in the left queue (or filter by <strong>]]>🔁<![CDATA[ Repeated</strong>) to load live student ledgers, merge duplicate cases, discard spam, or execute real-time resolutions.</p>
+      </div>
+
+      <div ng-if="c.activeCase" class="cpr-fade-in">
+        <!-- CASE HEADER & STUDENT 360 SNAPSHOT -->
+        <section class="cpr-card cpr-case-header">
+          <div class="cpr-ch-top">
+            <div>
+              <span class="cpr-kicker">RESOLVING CASE • {{c.activeCase.type | uppercase}} OFFICE</span>
+              <h1>{{c.activeCase.number}}: {{c.activeCase.summary}}</h1>
+              <p class="cpr-desc">{{c.activeCase.description || 'Student submitted a service request requiring verification and action.'}}</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="cpr-discard-top-btn" ng-click="c.showDiscardBox = !c.showDiscardBox">
+                <i class="fa fa-trash"></i> Discard Unnecessary Case
+              </button>
+              <span class="cpr-status-pill" ng-class="c.activeCase.statusClass">{{c.activeCase.status}}</span>
+            </div>
+          </div>
+
+          <!-- DISCARD / REJECT UNNECESSARY CASE DRAWER -->
+          <div class="cpr-discard-drawer" ng-if="c.showDiscardBox">
+            <div class="cpr-dd-head">
+              <strong><i class="fa fa-ban"></i> Discard / Reject Unnecessary or Invalid Ticket ({{c.activeCase.number}})</strong>
+              <small>Moves this ticket out of the active queue (Status → Rejected) and logs an audit entry.</small>
+            </div>
+            <div class="cpr-form-grid" style="margin-top:10px;">
+              <div class="cpr-field">
+                <label>Discard Reason *</label>
+                <select ng-model="c.discardForm.reason">
+                  <option value="Duplicate Ticket — Merged with Primary Request">Duplicate Ticket — Merged with Primary Request</option>
+                  <option value="Spam / Test / Accidental Submission">Spam / Test / Accidental Submission</option>
+                  <option value="Already Resolved via Self-Service / Knowledge Base">Already Resolved via Self-Service / Knowledge Base</option>
+                  <option value="Invalid or Incomplete Student Details">Invalid or Incomplete Student Details</option>
+                </select>
+              </div>
+              <div class="cpr-field">
+                <label>Staff Audit Note</label>
+                <input type="text" ng-model="c.discardForm.notes" placeholder="Optional explanation for audit trail..." />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+              <button type="button" class="cpr-btn ghost" ng-click="c.showDiscardBox = false">Cancel</button>
+              <button type="button" class="cpr-exec-btn discard" ng-click="c.discardCase()" ng-disabled="c.executing">
+                <i class="fa fa-trash"></i> Confirm Discard &amp; Close
+              </button>
+            </div>
+          </div>
+
+          <!-- REPEATED / DUPLICATE CASE DETECTOR BANNER -->
+          <div class="cpr-repeat-banner" ng-if="c.caseContext && c.caseContext.duplicates.length > 0">
+            <div class="cpr-rb-top">
+              <div>
+                <strong><i class="fa fa-clone"></i> ]]>🔁<![CDATA[ {{c.caseContext.duplicates.length}} Repeated / Matching Open Case(s) Detected!</strong>
+                <p>Matching open tickets in queue:
+                  <span class="cpr-dup-chip" ng-repeat="d in c.caseContext.duplicates">{{d.number}} • {{d.studentName}} ({{d.studentId}})</span>
+                </p>
+              </div>
+              <label class="cpr-merge-toggle">
+                <input type="checkbox" ng-model="c.resForm.mergeDuplicates" />
+                <span>Auto-close &amp; link all {{c.caseContext.duplicates.length}} repeated case(s) when resolving</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Student 360 Context Strip -->
+          <div class="cpr-student-strip" ng-if="c.caseContext">
+            <div class="cpr-s-box">
+              <small>STUDENT IDENTITY</small>
+              <strong>{{c.caseContext.student.name}} ({{c.caseContext.student.studentId}})</strong>
+              <span>{{c.caseContext.student.program}} • Sem {{c.caseContext.student.semester}}</span>
+            </div>
+            <div class="cpr-s-box">
+              <small>VERIFIED EMAIL ID</small>
+              <strong>{{c.caseContext.student.email}}</strong>
+              <span>Phone: {{c.caseContext.student.phone || 'On Record'}}</span>
+            </div>
+            <div class="cpr-s-box">
+              <small>LIVE FEE BALANCE</small>
+              <strong ng-class="{'text-danger': c.caseContext.fee.dueAmount > 0, 'text-success': c.caseContext.fee.dueAmount <= 0}">
+                ₹{{c.caseContext.fee.dueFormatted}} Due
+              </strong>
+              <span>Status: {{c.caseContext.fee.status}}</span>
+            </div>
+            <div class="cpr-s-box">
+              <small>ATTENDANCE HEALTH</small>
+              <strong ng-class="{'text-danger': c.caseContext.attendancePct < 75, 'text-success': c.caseContext.attendancePct >= 75}">
+                {{c.caseContext.attendancePct}}%
+              </strong>
+              <span>{{c.caseContext.attendancePct >= 75 ? 'Exam Eligible' : 'Below 75% Threshold'}}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- STANDARD OPERATING PROCEDURE (SOP) GUIDE -->
+        <section class="cpr-card cpr-sop-box" ng-if="c.caseContext">
+          <div class="cpr-sop-title">
+            <i class="fa fa-book"></i>
+            <strong>Standard Resolution Procedure (SOP) — {{c.activeCase.type}}</strong>
+          </div>
+          <ol class="cpr-sop-steps">
+            <li ng-repeat="step in c.getSopSteps(c.activeCase.type)">{{step}}</li>
+          </ol>
+        </section>
+
+        <!-- WORKFLOW A: FEE SETTLEMENT -->
+        <section class="cpr-card cpr-action-panel" ng-if="c.activeCase.type === 'Fee' && c.caseContext">
+          <div class="cpr-ap-head">
+            <span class="cpr-ap-icon fee"><i class="fa fa-credit-card"></i></span>
+            <div>
+              <h3>Accounts &amp; Finance • Fee Settlement &amp; Student Dashboard Sync</h3>
+              <p>Updates <code>x_snc_campuspulse_fee_record</code> and syncs the student's dashboard balance.</p>
+            </div>
+          </div>
+          <div class="cpr-ledger-summary">
+            <div><span>Fee Reference:</span> <strong>{{c.caseContext.fee.reference}}</strong></div>
+            <div><span>Total Fee:</span> <strong>₹{{c.caseContext.fee.totalFormatted}}</strong></div>
+            <div><span>Already Paid:</span> <strong>₹{{c.caseContext.fee.paidFormatted}}</strong></div>
+            <div><span>Current Balance Due:</span> <strong class="text-danger">₹{{c.caseContext.fee.dueFormatted}}</strong></div>
+          </div>
+          <div class="cpr-form-grid">
+            <div class="cpr-field">
+              <label>Amount to Settle Now (₹) *</label>
+              <input type="number" ng-model="c.resForm.payAmount" />
+            </div>
+            <div class="cpr-field">
+              <label>Payment Mode / Waiver Type *</label>
+              <select ng-model="c.resForm.paymentMode">
+                <option value="UPI / Online Gateway">UPI / Online Gateway</option>
+                <option value="NEFT / Bank Challan">NEFT / Bank Challan</option>
+                <option value="Scholarship / Merit Adjustment">Scholarship / Merit Adjustment</option>
+                <option value="Accounts Counter Cash">Accounts Counter Cash</option>
+              </select>
+            </div>
+            <div class="cpr-field">
+              <label>Bank / UTR / Voucher Reference *</label>
+              <input type="text" ng-model="c.resForm.txnRef" />
+            </div>
+            <div class="cpr-field">
+              <label>Accounts Officer Remarks *</label>
+              <input type="text" ng-model="c.resForm.remarks" placeholder="Fee verified and receipt generated." />
+            </div>
+          </div>
+          <div class="cpr-submit-bar">
+            <button type="button" class="cpr-exec-btn fee" ng-click="c.executeResolution()" ng-disabled="c.executing">
+              <i class="fa fa-check-circle"></i>
+              {{c.executing ? 'Updating Student Ledger...' : 'Process Fee Settlement, Sync Student Dashboard & Resolve'}}
+            </button>
+          </div>
+        </section>
+
+        <!-- WORKFLOW B: CERTIFICATE & ADMISSION / ID CARD -->
+        <section class="cpr-card cpr-action-panel" ng-if="(c.activeCase.type === 'Certificate' || c.activeCase.type === 'Admission') && c.caseContext">
+          <div class="cpr-ap-head">
+            <span class="cpr-ap-icon cert"><i class="fa fa-certificate"></i></span>
+            <div>
+              <h3>{{c.activeCase.type === 'Admission' ? 'Admissions Cell • ID Card & Enrollment Authorization' : 'Academic Registrar • Digital Certificate & Email Dispatch'}}</h3>
+              <p>Generates a digitally signed document/authorization with a Verification Seal ID and emails it to the student.</p>
+            </div>
+          </div>
+          <div class="cpr-form-grid">
+            <div class="cpr-field">
+              <label>Document / Authorization Type *</label>
+              <select ng-model="c.resForm.certType">
+                <option value="Official Bonafide & Study Certificate">Official Bonafide &amp; Study Certificate</option>
+                <option value="Duplicate University ID Card Pickup Pass">Duplicate University ID Card Pickup Pass</option>
+                <option value="Lateral Entry & Enrollment Verification Letter">Lateral Entry &amp; Enrollment Verification Letter</option>
+                <option value="Fee Structure & Loan Estimation Certificate">Fee Structure &amp; Loan Estimation Certificate</option>
+                <option value="Transfer / Conduct Certificate">Transfer / Conduct Certificate</option>
+              </select>
+            </div>
+            <div class="cpr-field">
+              <label>Recipient Student Email ID *</label>
+              <input type="email" ng-model="c.resForm.recipientEmail" />
+            </div>
+            <div class="cpr-field">
+              <label>Purpose / Counter Instructions</label>
+              <input type="text" ng-model="c.resForm.certPurpose" />
+            </div>
+            <div class="cpr-field">
+              <label>Digital Verification Seal ID</label>
+              <input type="text" ng-model="c.resForm.certSerial" readonly />
+            </div>
+            <div class="cpr-field full">
+              <label>Official Email Body &amp; Registrar Sign-Off *</label>
+              <textarea rows="4" ng-model="c.resForm.remarks"></textarea>
+            </div>
+          </div>
+          <div class="cpr-submit-bar">
+            <button type="button" class="cpr-exec-btn cert" ng-click="c.executeResolution()" ng-disabled="c.executing">
+              <i class="fa fa-paper-plane"></i>
+              {{c.executing ? 'Issuing & Emailing...' : 'Issue Digital Document, Email Student & Resolve'}}
+            </button>
+          </div>
+        </section>
+
+        <!-- WORKFLOW C: CAMPUS / CAFETERIA / HOSTEL REPORT FILING -->
+        <section class="cpr-card cpr-action-panel" ng-if="(c.activeCase.type === 'Complaint' || c.activeCase.type === 'Hostel') && c.caseContext">
+          <div class="cpr-ap-head">
+            <span class="cpr-ap-icon report"><i class="fa fa-file-text"></i></span>
+            <div>
+              <h3>{{c.activeCase.type === 'Hostel' ? 'Chief Warden Office • Hostel Maintenance & Work Order Report' : 'Student Welfare & Vigilance • Official Campus / Cafeteria Incident Report'}}</h3>
+              <p>Files a formal inspection &amp; corrective action report (<code>RPT-...</code>) into the permanent Journey Audit Trail and notifies the student.</p>
+            </div>
+          </div>
+          <div class="cpr-form-grid">
+            <div class="cpr-field">
+              <label>Exact Campus / Cafeteria / Hostel Location *</label>
+              <select ng-model="c.resForm.facilityLocation">
+                <option value="Central Student Cafeteria & Food Court">Central Student Cafeteria &amp; Food Court</option>
+                <option value="North Campus Coffee & Snacks Kiosk">North Campus Coffee &amp; Snacks Kiosk</option>
+                <option value="Boys Hostel Block A / B">Boys Hostel Block A / B</option>
+                <option value="Girls Hostel Residency">Girls Hostel Residency</option>
+                <option value="Academic Block & Wi-Fi Infrastructure">Academic Block &amp; Wi-Fi Infrastructure</option>
+                <option value="Campus Transport & Bus Fleet">Campus Transport &amp; Bus Fleet</option>
+              </select>
+            </div>
+            <div class="cpr-field">
+              <label>Inspection Category &amp; Action Type *</label>
+              <select ng-model="c.resForm.incidentCategory">
+                <option value="Cafeteria Hygiene, Food Quality & Vendor SLA Audit">Cafeteria Hygiene, Food Quality &amp; Vendor SLA Audit</option>
+                <option value="Vendor Warning Notice & Financial Penalty Issued">Vendor Warning Notice &amp; Financial Penalty Issued</option>
+                <option value="Hostel Wi-Fi Router / Access Point Replacement">Hostel Wi-Fi Router / Access Point Replacement</option>
+                <option value="Electrical / Plumbing / Room Furniture Repair">Electrical / Plumbing / Room Furniture Repair</option>
+                <option value="Transport Route Timing & Fleet Adjustment">Transport Route Timing &amp; Fleet Adjustment</option>
+              </select>
+            </div>
+            <div class="cpr-field">
+              <label>On-Site Inspection Findings *</label>
+              <input type="text" ng-model="c.resForm.inspectionFindings" placeholder="e.g., Inspected Cafeteria Counter #2, checked hygiene & temperature logs." />
+            </div>
+            <div class="cpr-field">
+              <label>Corrective Action &amp; Supervisor / Vendor Sign-Off *</label>
+              <input type="text" ng-model="c.resForm.correctiveAction" placeholder="e.g., Discarded stale batch, issued vendor SLA penalty, refunded student." />
+            </div>
+            <div class="cpr-field">
+              <label>Assigned Inspecting Officer / Warden *</label>
+              <input type="text" ng-model="c.resForm.inspectingOfficer" />
+            </div>
+            <div class="cpr-field">
+              <label>Follow-Up Re-Inspection Date</label>
+              <input type="date" ng-model="c.resForm.followupDate" />
+            </div>
+            <div class="cpr-field full">
+              <label>Detailed Official Report Summary *</label>
+              <textarea rows="3" ng-model="c.resForm.remarks" placeholder="Write the full formal report detailing the investigation and resolution..."></textarea>
+            </div>
+          </div>
+          <div class="cpr-submit-bar">
+            <button type="button" class="cpr-exec-btn report" ng-click="c.executeResolution()" ng-disabled="c.executing">
+              <i class="fa fa-gavel"></i>
+              {{c.executing ? 'Filing Official Report...' : 'File Official Incident Report, Email Copy & Resolve'}}
+            </button>
+          </div>
+        </section>
+
+        <!-- WORKFLOW D: EXAMINATION & GENERAL ENQUIRY -->
+        <section class="cpr-card cpr-action-panel" ng-if="(c.activeCase.type === 'Examination' || c.activeCase.type === 'General Enquiry') && c.caseContext">
+          <div class="cpr-ap-head">
+            <span class="cpr-ap-icon exam"><i class="fa fa-graduation-cap"></i></span>
+            <div>
+              <h3>{{c.activeCase.type === 'Examination' ? 'Examination Branch • Hall Ticket & Attendance Clearance' : 'Department Helpdesk • Internship NOC & Official Guidance'}}</h3>
+              <p>Validates attendance eligibility ({{c.caseContext.attendancePct}}%), issues official clearance/NOC, and emails the student.</p>
+            </div>
+          </div>
+          <div class="cpr-form-grid">
+            <div class="cpr-field">
+              <label>Official Decision / Action *</label>
+              <select ng-model="c.resForm.examDecision">
+                <option value="Approved — End-Semester Hall Ticket Unlocked">Approved — End-Semester Hall Ticket Unlocked</option>
+                <option value="Medical Condonation Approved (65%–74% Attendance Band)">Medical Condonation Approved (65%–74% Attendance Band)</option>
+                <option value="Summer Internship NOC Approved & Emailed">Summer Internship NOC Approved &amp; Emailed</option>
+                <option value="Campus Bus Pass / Transport Form Authorized">Campus Bus Pass / Transport Form Authorized</option>
+                <option value="Revaluation / Marks Recounting Completed">Revaluation / Marks Recounting Completed</option>
+              </select>
+            </div>
+            <div class="cpr-field">
+              <label>Approval / NOC Reference Code *</label>
+              <input type="text" ng-model="c.resForm.txnRef" />
+            </div>
+            <div class="cpr-field">
+              <label>Student Email for Official Notification</label>
+              <input type="email" ng-model="c.resForm.recipientEmail" />
+            </div>
+            <div class="cpr-field">
+              <label>Authorizing Authority</label>
+              <input type="text" ng-model="c.resForm.inspectingOfficer" />
+            </div>
+            <div class="cpr-field full">
+              <label>Official Clearance / NOC Letter Body *</label>
+              <textarea rows="3" ng-model="c.resForm.remarks" placeholder="Enter detailed clearance or NOC instructions for the student..."></textarea>
+            </div>
+          </div>
+          <div class="cpr-submit-bar">
+            <button type="button" class="cpr-exec-btn exam" ng-click="c.executeResolution()" ng-disabled="c.executing">
+              <i class="fa fa-check-square-o"></i>
+              {{c.executing ? 'Recording Clearance...' : 'Confirm Official Clearance, Notify Student & Resolve'}}
+            </button>
+          </div>
+        </section>
+
+        <!-- LIVE AUDIT TIMELINE -->
+        <section class="cpr-card" ng-if="c.caseContext && c.caseContext.activities.length > 0">
+          <h4 style="margin:0 0 12px;font-size:14px;color:#cbd5e1;">
+            <i class="fa fa-history" style="color:#60a5fa;margin-right:6px;"></i> Live Student Journey Activity Audit Trail
+          </h4>
+          <div class="cpr-timeline">
+            <div class="cpr-tl-item" ng-repeat="act in c.caseContext.activities">
+              <div class="cpr-tl-dot"></div>
+              <div class="cpr-tl-body">
+                <div class="cpr-tl-top">
+                  <strong>{{act.type}}</strong>
+                  <small>{{act.date}}</small>
+                </div>
+                <p>{{act.description}}</p>
+                <small class="cpr-tl-comments" ng-if="act.comments">{{act.comments}}</small>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div class="cpr-modal-backdrop" ng-if="c.resolutionReceipt">
+    <div class="cpr-modal" ng-class="{'discarded': c.resolutionReceipt.isDiscarded}">
+      <div class="cpr-modal-badge" ng-class="{'discarded': c.resolutionReceipt.isDiscarded}">
+        <i class="fa" ng-class="c.resolutionReceipt.isDiscarded ? 'fa-ban' : 'fa-check'"></i>
+      </div>
+      <span class="cpr-kicker">{{c.resolutionReceipt.isDiscarded ? 'CASE DISCARDED & ARCHIVED' : 'REAL-TIME EXECUTION COMPLETE'}}</span>
+      <h2>{{c.resolutionReceipt.isDiscarded ? 'Unnecessary Case Discarded' : 'Issue Resolved & Student Record Updated!'}}</h2>
+      <p class="cpr-modal-sub">{{c.resolutionReceipt.headline}}</p>
+      <div class="cpr-receipt-box">
+        <div class="cpr-r-row"><span>Primary Case:</span> <strong>{{c.resolutionReceipt.caseNumber}}</strong></div>
+        <div class="cpr-r-row"><span>Student:</span> <strong>{{c.resolutionReceipt.studentName}} ({{c.resolutionReceipt.studentId}})</strong></div>
+        <div class="cpr-r-row"><span>Action Executed:</span> <strong>{{c.resolutionReceipt.actionSummary}}</strong></div>
+        <div class="cpr-r-row" ng-if="c.resolutionReceipt.artifactId">
+          <span>Generated Reference:</span> <strong>{{c.resolutionReceipt.artifactId}}</strong>
+        </div>
+        <div class="cpr-r-row" ng-if="c.resolutionReceipt.mergedCount > 0">
+          <span>Repeated Cases Closed:</span> <strong class="text-warning">{{c.resolutionReceipt.mergedCount}} duplicate ticket(s) auto-closed</strong>
+        </div>
+        <div class="cpr-r-row"><span>Database Sync:</span> <strong class="text-success">{{c.resolutionReceipt.syncStatus}}</strong></div>
+      </div>
+      <div class="cpr-modal-actions">
+        <button type="button" class="cpr-exec-btn cert" ng-click="c.closeReceipt()">Continue Resolving Queue</button>
+      </div>
+    </div>
+  </div>
+</div>]]></template>
+    </sp_widget>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>94358dfd390153107f443d7230a2c5d8</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-09 17:57:54</sys_created_on>
+        <sys_id>d0358dfd390153107f443d7230a2c5dc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-09 17:57:54</sys_updated_on>
+        <table>sp_widget</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

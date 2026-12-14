@@ -16,6 +16,18 @@
         return match ? decodeURIComponent(match[1].replace(/\+/g, ' ')) : '';
     }
 
+    function getActiveStudentCode() {
+        var urlUser = getUrlParam('cp_user');
+        if (urlUser) {
+            try { sessionStorage.setItem('cp_active_user', urlUser); } catch (e) {}
+            return urlUser;
+        }
+        try { return sessionStorage.getItem('cp_active_user') || ''; } catch (e) {}
+        return '';
+    }
+
+    var activeCpUser = getActiveStudentCode();
+
     var urlTab = getUrlParam('tab') || 'catalog';
     var validTabs = ['catalog', 'profile', 'academics', 'fees', 'hostel', 'requests'];
     c.activeTab = validTabs.indexOf(urlTab) > -1 ? urlTab : 'catalog';
@@ -37,6 +49,24 @@
         };
         return labels[c.activeTab] || 'Service Catalog';
     };
+
+    // Load the simulated login user's profile, attendance, fees & cases on page load
+    c.loadStudentWorkspace = function() {
+        var code = getActiveStudentCode();
+        if (!code) return;
+        c.server.get({
+            action: 'load_student',
+            cp_user: code
+        }).then(function(res) {
+            if (res && res.data && res.data.profileFound) {
+                c.data = res.data;
+            }
+        });
+    };
+
+    if (activeCpUser) {
+        c.loadStudentWorkspace();
+    }
 
     c.services = [
         {
@@ -118,7 +148,6 @@
         }, 150);
     }
 
-    // Read prefill from sessionStorage first, then URL params fallback
     function applyPrefillFromChat() {
         var targetType = '';
         var targetSubj = '';
@@ -162,7 +191,6 @@
         return srv.type === 'Hostel' || srv.type === 'Complaint';
     };
 
-    // Theme handling synced with Student Dashboard & Chatbot
     var CP_THEME_KEY = 'campuspulse_theme';
     function applyTheme(t) {
         $scope.cpTheme = t === 'light' ? 'light' : 'dark';
@@ -209,8 +237,10 @@
         c.showSuccessModal = false;
         c.selectedService = null;
         c.activeTab = 'requests';
-        // Reload cleanly onto the My Requests tab without re-sending any form input
-        window.location.href = '?id=cp_service_catalog&tab=requests';
+        var code = getActiveStudentCode();
+        var nextUrl = '?id=cp_service_catalog&tab=requests';
+        if (code) nextUrl += '&cp_user=' + encodeURIComponent(code);
+        window.location.href = nextUrl;
     };
 
     c.submitRequest = function() {
@@ -227,6 +257,7 @@
 
         c.server.get({
             action: 'create_case',
+            cp_user: getActiveStudentCode(),
             submission_token: uniqueToken,
             case_type: chosenService.type,
             short_description: summaryVal,
@@ -719,7 +750,31 @@
   font-size: 10px; font-weight: 800;
 }
 .cp-pill-ok { background: rgba(55, 214, 160, .15); color: #37d6a0; }
-.cp-pill-warn { background: rgba(255, 189, 131, .15); color: #ffbd83; }</css>
+.cp-pill-warn { background: rgba(255, 189, 131, .15); color: #ffbd83; }
+
+/* Simple card lift and zoom effect */
+.cp-cat-card {
+    transition: transform 0.3s ease;
+}
+
+.cp-cat-card:hover {
+    transform: translateY(-6px) scale(1.04);
+    z-index: 5;
+    position: relative;
+}
+.cp-cat-card {
+    position: relative;
+    transform: scale(1);
+    transform-origin: center center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    z-index: 1;
+}
+
+.cp-cat-card:hover {
+    transform: translateY(-6px) scale(1.12);
+    z-index: 20;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}</css>
         <data_table>sp_instance</data_table>
         <demo_data/>
         <description/>
@@ -734,6 +789,9 @@
         <public>false</public>
         <roles/>
         <script><![CDATA[(function() {
+    // ==========================================
+    // 1. INITIALIZE STUDENT DATA
+    // ==========================================
     data.studentName = gs.getUserDisplayName() || 'Student';
     data.studentId = '';
     data.email = '';
@@ -745,30 +803,55 @@
     data.enrollmentDate = '';
     data.status = '';
     data.profileSysId = '';
+    data.profileFound = false;
 
     data.attendanceList = [];
     data.feeList = [];
     data.allCases = [];
+    data.createdNumber = '';
 
-    // 1. Find logged-in student's profile
-    var profile = new GlideRecord('x_snc_campuspulse_student_profile');
-    profile.addQuery('user', gs.getUserID());
-    profile.setLimit(1);
-    profile.query();
+    
+// ==========================================
+// 2. IDENTIFY AUTHENTICATED SERVICE NOW USER
+// ==========================================
+// Never trust cp_user or any identity supplied by the client.
 
-    if (!profile.next()) {
-        profile = new GlideRecord('x_snc_campuspulse_student_profile');
-        profile.orderBy('student_id');
-        profile.setLimit(1);
-        profile.query();
-        if (!profile.next()) return;
-    }
+var loggedInUser = gs.getUserID();
 
-    data.profileSysId = profile.getUniqueValue();
-    data.studentName = ((profile.getValue('first_name') || '') + ' ' + (profile.getValue('last_name') || '')).trim() || data.studentName;
+if (!loggedInUser || loggedInUser === 'guest') {
+    data.profileFound = false;
+    return;
+}
+
+// Find only the profile linked to the authenticated user.
+var profile = new GlideRecordSecure(
+    'x_snc_campuspulse_student_profile'
+);
+
+profile.addQuery('user', loggedInUser);
+profile.setLimit(1);
+profile.query();
+
+if (!profile.next()) {
+    data.profileFound = false;
+    return;
+}
+
+data.profileFound = true;
+data.profileSysId = profile.getUniqueValue();
+
+
+    // ==========================================
+    // 3. LOAD STUDENT PROFILE
+    // ==========================================
+    var firstName = profile.getValue('first_name') || '';
+    var lastName = profile.getValue('last_name') || '';
+
+    data.studentName = (firstName + ' ' + lastName).trim() || data.studentName;
     data.studentId = profile.getValue('student_id') || '';
     data.email = profile.getValue('email') || '';
     data.phone = profile.getValue('phone') || '';
+
     data.program = profile.getDisplayValue('program') || '';
     data.department = profile.getDisplayValue('department') || '';
     data.academicYear = profile.getDisplayValue('academic_year') || '';
@@ -776,51 +859,72 @@
     data.enrollmentDate = profile.getDisplayValue('enrollment_date') || '';
     data.status = profile.getDisplayValue('status') || 'Active';
 
-    // 2. Handle new Journey Case submission (Scoped-Safe 10-Second Duplicate Lock)
-    if (input && input.action === 'create_case' && input.submission_token && data.profileSysId) {
+    var profileSysId = data.profileSysId;
+
+    // ==========================================
+    // 4. CREATE STUDENT JOURNEY CASE
+    // ==========================================
+    if (
+        input &&
+        input.action === 'create_case' &&
+        input.submission_token
+    ) {
         var cutoff = new GlideDateTime();
         cutoff.addSeconds(-10);
 
-        var dupCheck = new GlideRecord('x_snc_campuspulse_student_journey_case');
-        dupCheck.addQuery('student', data.profileSysId);
+        var dupCheck = new GlideRecordSecure('x_snc_campuspulse_student_journey_case');
+        dupCheck.addQuery('student', profileSysId);
         dupCheck.addQuery('short_description', input.short_description);
         dupCheck.addQuery('sys_created_on', '>=', cutoff);
         dupCheck.setLimit(1);
         dupCheck.query();
 
         if (dupCheck.next()) {
-            data.createdNumber = dupCheck.getValue('number') || dupCheck.getValue('case_number');
+            data.createdNumber =
+                dupCheck.getValue('number') ||
+                dupCheck.getValue('case_number');
         } else {
-            var caseGr = new GlideRecord('x_snc_campuspulse_student_journey_case');
+            var caseGr = new GlideRecordSecure('x_snc_campuspulse_student_journey_case');
             caseGr.initialize();
-            caseGr.setValue('student', data.profileSysId);
+
+            caseGr.setValue('student', profileSysId);
             caseGr.setValue('case_type', input.case_type);
             caseGr.setValue('status', 'Pending');
 
-            if (caseGr.isValidField('short_description')) caseGr.setValue('short_description', input.short_description);
-            if (caseGr.isValidField('description')) caseGr.setValue('description', input.description);
+            if (caseGr.isValidField('short_description')) {
+                caseGr.setValue('short_description', input.short_description);
+            }
+            if (caseGr.isValidField('description')) {
+                caseGr.setValue('description', input.description);
+            }
 
-            var sysId = caseGr.insert();
-            if (sysId) {
-                var inserted = new GlideRecord('x_snc_campuspulse_student_journey_case');
-                if (inserted.get(sysId)) {
-                    var num = inserted.getValue('number') || '';
-                    if (inserted.isValidField('case_number') && !inserted.getValue('case_number')) {
-                        inserted.setValue('case_number', num);
-                        inserted.setWorkflow(false);
+            var insertedSysId = caseGr.insert();
+
+            if (insertedSysId) {
+                var inserted = new GlideRecordSecure('x_snc_campuspulse_student_journey_case');
+                if (inserted.get(insertedSysId)) {
+                    var caseNumber = inserted.getValue('number') || '';
+                    if (
+                        inserted.isValidField('case_number') &&
+                        !inserted.getValue('case_number')
+                    ) {
+                        inserted.setValue('case_number', caseNumber);
                         inserted.update();
                     }
-                    data.createdNumber = num || inserted.getValue('case_number');
+                    data.createdNumber = caseNumber || inserted.getValue('case_number');
                 }
             }
         }
     }
 
-    // 3. Load Attendance Records
-    var attGr = new GlideRecord('x_snc_campuspulse_attendance_record');
-    attGr.addQuery('student', data.profileSysId);
+    // ==========================================
+    // 5. LOAD ATTENDANCE RECORDS
+    // ==========================================
+    var attGr = new GlideRecordSecure('x_snc_campuspulse_attendance_record');
+    attGr.addQuery('student', profileSysId);
     attGr.orderBy('subject_code');
     attGr.query();
+
     while (attGr.next()) {
         data.attendanceList.push({
             code: attGr.getValue('subject_code') || '',
@@ -831,11 +935,14 @@
         });
     }
 
-    // 4. Load Fee Records
-    var feeGr = new GlideRecord('x_snc_campuspulse_fee_record');
-    feeGr.addQuery('student', data.profileSysId);
+    // ==========================================
+    // 6. LOAD FEE RECORDS
+    // ==========================================
+    var feeGr = new GlideRecordSecure('x_snc_campuspulse_fee_record');
+    feeGr.addQuery('student', profileSysId);
     feeGr.orderByDesc('sys_created_on');
     feeGr.query();
+
     while (feeGr.next()) {
         data.feeList.push({
             ref: feeGr.getValue('fee_reference') || '',
@@ -848,15 +955,25 @@
         });
     }
 
-    // 5. Load All Journey Cases for My Requests tab
-    var allCasesGr = new GlideRecord('x_snc_campuspulse_student_journey_case');
-    allCasesGr.addQuery('student', data.profileSysId);
+    // ==========================================
+    // 7. LOAD STUDENT'S JOURNEY CASES
+    // ==========================================
+    var allCasesGr = new GlideRecordSecure('x_snc_campuspulse_student_journey_case');
+    allCasesGr.addQuery('student', profileSysId);
     allCasesGr.orderByDesc('sys_created_on');
     allCasesGr.query();
+
     while (allCasesGr.next()) {
-        var summaryText = allCasesGr.isValidField('short_description') ? allCasesGr.getValue('short_description') : '';
+        var summaryText = '';
+        if (allCasesGr.isValidField('short_description')) {
+            summaryText = allCasesGr.getValue('short_description') || '';
+        }
+
         data.allCases.push({
-            number: allCasesGr.getValue('case_number') || allCasesGr.getValue('number') || 'Request',
+            number:
+                allCasesGr.getValue('case_number') ||
+                allCasesGr.getValue('number') ||
+                'Request',
             type: allCasesGr.getDisplayValue('case_type') || '',
             summary: summaryText || allCasesGr.getDisplayValue('case_type'),
             created: allCasesGr.getDisplayValue('sys_created_on') || '',
@@ -869,14 +986,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-28 14:19:31</sys_created_on>
         <sys_id>cab9a34ae03813107f441096a6768228</sys_id>
-        <sys_mod_count>12</sys_mod_count>
+        <sys_mod_count>20</sys_mod_count>
         <sys_name>CampusPulse Service Catalog</sys_name>
         <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
         <sys_policy/>
         <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
         <sys_update_name>sp_widget_cab9a34ae03813107f441096a6768228</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-30 07:44:58</sys_updated_on>
+        <sys_updated_on>2026-12-13 07:13:23</sys_updated_on>
         <template><![CDATA[<div class="cp-dashboard">
 
   <!-- SIDEBAR -->
@@ -931,6 +1048,11 @@
         <i class="fa fa-folder-open"></i><span>My Requests</span>
         <b ng-if="c.activeTab === 'requests'"></b>
       </a>
+      <a href="?id=campuspulse_login"
+   style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.35);color:#fca5a5;font-size:12px;font-weight:700;text-decoration:none;">
+  <i class="fa fa-sign-out"></i>
+  <span>Logout / Switch Role</span>
+</a>
     </nav>
 
     <div class="cp-sidebar-spacer"></div>

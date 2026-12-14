@@ -33,7 +33,7 @@
         <function_definition/>
         <function_field>false</function_field>
         <internal_type display_value="Reference">reference</internal_type>
-        <mandatory>true</mandatory>
+        <mandatory>false</mandatory>
         <max_length>32</max_length>
         <name>x_snc_campuspulse_journey_task</name>
         <next_element/>
@@ -59,7 +59,7 @@
         <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
         <sys_update_name>sys_dictionary_x_snc_campuspulse_journey_task_assignment_group</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-29 14:01:19</sys_updated_on>
+        <sys_updated_on>2026-12-01 16:27:23</sys_updated_on>
         <table_reference>false</table_reference>
         <text_index>false</text_index>
         <unique>false</unique>

@@ -1,75 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
     <sp_widget action="INSERT_OR_UPDATE">
         <category>custom</category>
-        <client_script><![CDATA[api.controller = function($scope) {
+        <client_script><![CDATA[
+api.controller = function($scope) {
+  var c = this;
 
-    var c = this;
+  c.data = c.data || {};
+  c.data.cases = c.data.cases || [];
+  c.data.upcomingEvents = c.data.upcomingEvents || [];
 
-    // Initialize dashboard data
-    c.data = c.data || {};
-    c.data.cases = c.data.cases || [];
+  // CampusPulse theme management
+  var CP_THEME_KEY = 'campuspulse_theme';
 
-    // Theme storage key
-    var CP_THEME_KEY = 'campuspulse_theme';
+  function applyCampusPulseTheme(theme) {
+    $scope.cpTheme = theme === 'light' ? 'light' : 'dark';
 
-    // Apply theme to dashboard
-    function applyCampusPulseTheme(theme) {
+    var dashboard = document.querySelector('.cp-dashboard');
 
-        $scope.cpTheme = theme === 'light' ? 'light' : 'dark';
-
-        // Apply theme directly to dashboard
-        var dashboard = document.querySelector('.cp-dashboard');
-
-        if (dashboard) {
-            dashboard.setAttribute(
-                'data-cp-theme',
-                $scope.cpTheme
-            );
-        }
-
-        // Save selected theme
-        try {
-            localStorage.setItem(CP_THEME_KEY, $scope.cpTheme);
-        } catch (e) {
-            // Continue without local storage
-        }
+    if (dashboard) {
+      dashboard.setAttribute('data-cp-theme', $scope.cpTheme);
     }
-
-    // Load previously selected theme
-    var savedTheme = 'dark';
 
     try {
-        savedTheme = localStorage.getItem(CP_THEME_KEY) || 'dark';
-    } catch (e) {
-        savedTheme = 'dark';
-    }
+      localStorage.setItem(CP_THEME_KEY, $scope.cpTheme);
+    } catch (e) {}
+  }
 
-    // Set initial theme
-    applyCampusPulseTheme(savedTheme);
+  var savedTheme = 'dark';
 
-    // Toggle between dark and light
-    $scope.toggleCampusPulseTheme = function() {
+  try {
+    savedTheme = localStorage.getItem(CP_THEME_KEY) || 'dark';
+  } catch (e) {
+    savedTheme = 'dark';
+  }
 
-        var nextTheme =
-            $scope.cpTheme === 'dark' ? 'light' : 'dark';
+  applyCampusPulseTheme(savedTheme);
 
-        applyCampusPulseTheme(nextTheme);
-    };
+  $scope.toggleCampusPulseTheme = function() {
+    var nextTheme = $scope.cpTheme === 'dark' ? 'light' : 'dark';
+    applyCampusPulseTheme(nextTheme);
+  };
 
-    // Refresh dashboard
-    c.refreshDashboard = function() {
-
-        c.server.update().then(function(response) {
-
-            if (response && response.data) {
-                c.data = response.data;
-                c.data.cases = c.data.cases || [];
-            }
-
-        });
-    };
-
-};]]></client_script>
+};
+]]></client_script>
         <controller_as>c</controller_as>
         <css>/* ==========================================
    CAMPUSPULSE — STUDENT COMMAND CENTRE
@@ -93,9 +66,12 @@
   color: var(--cp-text);
   font-family: "Inter", "Segoe UI", Arial, sans-serif;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
-.cp-dashboard * {
+.cp-dashboard *,
+.cp-dashboard *:before,
+.cp-dashboard *:after {
   box-sizing: border-box;
 }
 
@@ -1516,282 +1492,250 @@
    Dark default + Light mode
    ========================================== */
 
-/* DARK MODE - DEFAULT */
-
 .cp-dashboard {
-    background: #080e1d !important;
-    color: #f2f6ff !important;
+  background: #080e1d !important;
+  color: #f2f6ff !important;
 
-    --cp-bg: #080e1d;
-    --cp-panel: #101a2e;
-    --cp-panel-2: #14213a;
-    --cp-line: rgba(160, 183, 225, .12);
-    --cp-text: #f2f6ff;
-    --cp-muted: #91a0bc;
+  --cp-bg: #080e1d;
+  --cp-panel: #101a2e;
+  --cp-panel-2: #14213a;
+  --cp-line: rgba(160, 183, 225, .12);
+  --cp-text: #f2f6ff;
+  --cp-muted: #91a0bc;
 }
-
-/* LIGHT MODE */
 
 .cp-dashboard[data-cp-theme="light"] {
-    background: #f3f6fc !important;
-    color: #18243b !important;
+  background: #f3f6fc !important;
+  color: #18243b !important;
 
-    --cp-bg: #f3f6fc;
-    --cp-panel: #ffffff;
-    --cp-panel-2: #edf2fb;
-    --cp-line: #dfe6f1;
-    --cp-text: #18243b;
-    --cp-muted: #687791;
+  --cp-bg: #f3f6fc;
+  --cp-panel: #ffffff;
+  --cp-panel-2: #edf2fb;
+  --cp-line: #dfe6f1;
+  --cp-text: #18243b;
+  --cp-muted: #687791;
 }
 
-/* SIDEBAR */
-
 .cp-dashboard[data-cp-theme="light"] .cp-sidebar {
-    background: linear-gradient(180deg, #ffffff, #edf2fa) !important;
-    border-right: 1px solid #dfe6f1 !important;
+  background: linear-gradient(180deg, #ffffff, #edf2fa) !important;
+  border-right: 1px solid #dfe6f1 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-brand-copy strong,
 .cp-dashboard[data-cp-theme="light"] .cp-side-help strong {
-    color: #18243b !important;
+  color: #18243b !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-brand-copy small,
 .cp-dashboard[data-cp-theme="light"] .cp-side-caption,
 .cp-dashboard[data-cp-theme="light"] .cp-side-status {
-    color: #687791 !important;
+  color: #687791 !important;
 }
 
-/* SIDEBAR NAVIGATION */
-
 .cp-dashboard[data-cp-theme="light"] .cp-nav-link {
-    color: #53627b !important;
+  color: #53627b !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-nav-link i {
-    color: #71809a !important;
+  color: #71809a !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-nav-link:hover {
-    background: #f0f4fc !important;
-    color: #3159b8 !important;
+  background: #f0f4fc !important;
+  color: #3159b8 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-nav-link.active {
-    background: #e9efff !important;
-    color: #3159b8 !important;
-    box-shadow: inset 3px 0 #648cff !important;
+  background: #e9efff !important;
+  color: #3159b8 !important;
+  box-shadow: inset 3px 0 #648cff !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-nav-link.active i {
-    color: #3159b8 !important;
+  color: #3159b8 !important;
 }
 
-/* SIDEBAR HELP */
-
 .cp-dashboard[data-cp-theme="light"] .cp-side-help {
-    background: #f5f7fc !important;
-    border-color: #dfe6f1 !important;
+  background: #f5f7fc !important;
+  border-color: #dfe6f1 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-side-help p {
-    color: #687791 !important;
+  color: #687791 !important;
 }
 
-/* TOPBAR */
-
 .cp-dashboard[data-cp-theme="light"] .cp-topbar {
-    border-bottom-color: #dfe6f1 !important;
+  border-bottom-color: #dfe6f1 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-breadcrumb,
 .cp-dashboard[data-cp-theme="light"] .cp-breadcrumb strong {
-    color: #53627b !important;
+  color: #53627b !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-user-copy strong {
-    color: #18243b !important;
+  color: #18243b !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-user-copy small {
-    color: #687791 !important;
+  color: #687791 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-secure-pill {
-    background: #ffffff !important;
-    color: #53627b !important;
-    border-color: #dfe6f1 !important;
+  background: #ffffff !important;
+  color: #53627b !important;
+  border-color: #dfe6f1 !important;
 }
-
-/* HERO - KEEP ORIGINAL SIGNATURE GRADIENT */
 
 .cp-dashboard[data-cp-theme="light"] .cp-hero {
-    background: linear-gradient(
-        105deg,
-        #142c5a 0%,
-        #1c3977 45%,
-        #453a91 100%
-    ) !important;
+  background: linear-gradient(
+    105deg,
+    #142c5a 0%,
+    #1c3977 45%,
+    #453a91 100%
+  ) !important;
 }
 
-/* PROFILE NOTICE */
-
 .cp-dashboard[data-cp-theme="light"] .cp-setup-notice {
-    background: #ffffff !important;
-    border-color: #dfe6f1 !important;
+  background: #ffffff !important;
+  border-color: #dfe6f1 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-setup-copy strong {
-    color: #18243b !important;
+  color: #18243b !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-setup-copy p {
-    color: #687791 !important;
+  color: #687791 !important;
 }
-
-/* SECTION HEADINGS */
 
 .cp-dashboard[data-cp-theme="light"] .cp-section-heading h2,
 .cp-dashboard[data-cp-theme="light"] .cp-panel-top h2 {
-    color: #18243b !important;
+  color: #18243b !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-section-heading p,
 .cp-dashboard[data-cp-theme="light"] .cp-panel-top p,
 .cp-dashboard[data-cp-theme="light"] .cp-kicker {
-    color: #687791 !important;
+  color: #687791 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-connected {
-    color: #53627b !important;
+  color: #53627b !important;
 }
 
-/* OVERVIEW CARDS */
-
 .cp-dashboard[data-cp-theme="light"] .cp-overview-card {
-    background: linear-gradient(145deg, #ffffff, #f5f7fc) !important;
-    border-color: #dfe6f1 !important;
-    box-shadow: 0 5px 20px rgba(30, 50, 90, .05) !important;
+  background: linear-gradient(145deg, #ffffff, #f5f7fc) !important;
+  border-color: #dfe6f1 !important;
+  box-shadow: 0 5px 20px rgba(30, 50, 90, .05) !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-card-value {
-    color: #18243b !important;
+  color: #18243b !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-card-label,
 .cp-dashboard[data-cp-theme="light"] .cp-card-foot {
-    color: #687791 !important;
+  color: #687791 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-card-index {
-    color: #71809a !important;
+  color: #71809a !important;
 }
-
-/* MAIN PANELS */
 
 .cp-dashboard[data-cp-theme="light"] .cp-glass-panel {
-    background: #ffffff !important;
-    border-color: #dfe6f1 !important;
-    box-shadow: 0 8px 25px rgba(30, 50, 90, .05) !important;
+  background: #ffffff !important;
+  border-color: #dfe6f1 !important;
+  box-shadow: 0 8px 25px rgba(30, 50, 90, .05) !important;
 }
 
-/* QUICK ACCESS CARDS */
-
 .cp-dashboard[data-cp-theme="light"] .cp-quick-card {
-    background: #f8faff !important;
-    border-color: #dfe6f1 !important;
+  background: #f8faff !important;
+  border-color: #dfe6f1 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-quick-card strong {
-    color: #18243b !important;
+  color: #18243b !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-quick-card span {
-    color: #687791 !important;
+  color: #687791 !important;
 }
-
-/* MY JOURNEY */
 
 .cp-dashboard[data-cp-theme="light"] .cp-journey-empty &gt; strong,
 .cp-dashboard[data-cp-theme="light"] .cp-case-info strong {
-    color: #18243b !important;
+  color: #18243b !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-journey-empty &gt; p,
 .cp-dashboard[data-cp-theme="light"] .cp-case-info p {
-    color: #687791 !important;
+  color: #687791 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-case-item {
-    border-bottom-color: #dfe6f1 !important;
+  border-bottom-color: #dfe6f1 !important;
 }
 
-/* BOTTOM FEATURE */
-
 .cp-dashboard[data-cp-theme="light"] .cp-bottom-feature {
-    background: #ffffff !important;
-    border-color: #dfe6f1 !important;
+  background: #ffffff !important;
+  border-color: #dfe6f1 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-feature-left strong,
 .cp-dashboard[data-cp-theme="light"] .cp-feature-right strong {
-    color: #18243b !important;
+  color: #18243b !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-feature-left p,
 .cp-dashboard[data-cp-theme="light"] .cp-feature-right p {
-    color: #687791 !important;
+  color: #687791 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-feature-divider {
-    background: #dfe6f1 !important;
+  background: #dfe6f1 !important;
 }
 
-/* FOOTER */
-
 .cp-dashboard[data-cp-theme="light"] .cp-footer {
-    border-top-color: #dfe6f1 !important;
-    color: #687791 !important;
+  border-top-color: #dfe6f1 !important;
+  color: #687791 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-footer-brand,
 .cp-dashboard[data-cp-theme="light"] .cp-footer-powered {
-    color: #53627b !important;
+  color: #53627b !important;
 }
 
-/* THEME TOGGLE BUTTON */
-
 .cp-dashboard-theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 9px 14px;
-    border-radius: 30px;
-    border: 1px solid var(--cp-line);
-    background: var(--cp-panel);
-    color: var(--cp-text);
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all .25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 30px;
+  border: 1px solid var(--cp-line);
+  background: var(--cp-panel);
+  color: var(--cp-text);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .25s ease;
 }
 
 .cp-dashboard-theme-toggle:hover {
-    transform: translateY(-2px);
-    border-color: #648cff;
+  transform: translateY(-2px);
+  border-color: #648cff;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-dashboard-theme-toggle {
-    background: #ffffff !important;
-    color: #3159b8 !important;
-    border-color: #dfe6f1 !important;
+  background: #ffffff !important;
+  color: #3159b8 !important;
+  border-color: #dfe6f1 !important;
 }
 
 .cp-dashboard[data-cp-theme="light"] .cp-dashboard-theme-toggle:hover {
-    background: #e9efff !important;
-    border-color: #648cff !important;
+  background: #e9efff !important;
+  border-color: #648cff !important;
 }
 
 /* ==========================================
@@ -1835,7 +1779,6 @@
   font-weight: 750;
 }
 
-/* Request Summary Stats inside My Journey */
 .cp-request-summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1875,7 +1818,6 @@
   margin-top: 4px;
 }
 
-/* Light Mode Support for New Elements */
 .cp-dashboard[data-cp-theme="light"] .cp-student-identity {
   background: #ffffff !important;
   border-color: #dfe6f1 !important;
@@ -1908,21 +1850,23 @@
     grid-template-columns: 1fr;
     gap: 10px;
   }
+
   .cp-student-identity &gt; div {
     padding-left: 0;
     border-left: none;
     border-top: 1px solid rgba(145, 169, 219, .12);
     padding-top: 8px;
   }
+
   .cp-student-identity &gt; div:first-child {
     border-top: none;
     padding-top: 0;
   }
+
   .cp-request-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-</css>
+}</css>
         <data_table>sp_instance</data_table>
         <demo_data/>
         <description/>
@@ -1937,209 +1881,217 @@
         <public>false</public>
         <roles/>
         <script><![CDATA[(function() {
+  // 1. INITIALIZE DASHBOARD DATA
+  data.studentName = 'Student';
+  data.firstName = 'Student';
+  data.studentId = '';
+  data.userSysId = '';
+  data.email = '';
+  data.phone = '';
+  data.today = new GlideDate().getDisplayValue();
+  data.logoutUrl = '?id=campuspulse_login';
 
-    // ==========================================
-    // CAMPUSPULSE - STUDENT DASHBOARD
-    // LIVE DATABASE INTEGRATION
-    // ==========================================
+  data.profileFound = false;
+  data.program = 'Not Available';
+  data.department = 'Not Available';
+  data.semester = 'Not Available';
+  data.academicYear = 'Not Available';
+  data.enrollmentDate = '';
 
-    // 1. INITIALIZE DASHBOARD DATA
-    data.studentName = 'Student';
-    data.firstName = 'Student';
-    data.studentId = '';
-    data.userSysId = '';
-    data.email = '';
-    data.phone = '';
-    data.today = new GlideDate().getDisplayValue();
+  data.feeStatus = 'Not Available';
+  data.attendance = 'Not Available';
 
+  data.cases = [];
+  data.upcomingEvents = [];
+
+  data.stats = {
+    total: 0,
+    pending: 0,
+    inProgress: 0,
+    completed: 0,
+    rejected: 0
+  };
+
+  
+  // 2. IDENTIFY THE AUTHENTICATED SERVICE NOW USER
+  // Never trust cp_user or any student identity supplied in the URL.
+
+  var userSysId = gs.getUserID();
+
+  data.userSysId = userSysId;
+  data.studentName = gs.getUserDisplayName() || 'Student';
+  data.firstName = data.studentName.split(' ')[0] || 'Student';
+
+  if (!userSysId || userSysId === 'guest') {
     data.profileFound = false;
+    return;
+  }
 
-    data.program = 'Not Available';
-    data.department = 'Not Available';
-    data.semester = 'Not Available';
-    data.academicYear = 'Not Available';
-    data.enrollmentDate = '';
+  // 3. FIND ONLY THE PROFILE LINKED TO THE LOGGED-IN USER
+  var profile = new GlideRecordSecure(
+    'x_snc_campuspulse_student_profile'
+  );
 
-    data.feeStatus = 'Not Available';
-    data.attendance = 'Not Available';
+  profile.addQuery('user', userSysId);
+  profile.setLimit(1);
+  profile.query();
 
-    data.cases = [];
+  if (!profile.next()) {
+    data.profileFound = false;
+    return;
+  }
 
-    data.stats = {
-        total: 0,
-        pending: 0,
-        inProgress: 0,
-        completed: 0,
-        rejected: 0
-    };
+  var profileSysId = profile.getUniqueValue();
 
-    // 2. IDENTIFY LOGGED-IN USER
-    var userSysId = gs.getUserID();
-    data.userSysId = userSysId;
-    data.studentName = gs.getUserDisplayName() || 'Student';
-    data.firstName = data.studentName.split(' ')[0] || 'Student';
+  // 4. RETRIEVE AUTHORIZED STUDENT INFORMATION
+  data.profileFound = true;
 
-    if (!userSysId) {
-        return;
+  var fName = profile.getValue('first_name') || '';
+  var lName = profile.getValue('last_name') || '';
+
+  data.firstName = fName || data.firstName;
+  data.studentName =
+    (fName + ' ' + lName).trim() || data.studentName;
+
+  data.studentId = profile.getValue('student_id') || 'N/A';
+  data.email = profile.getValue('email') || '';
+  data.phone = profile.getValue('phone') || '';
+
+  data.program =
+    profile.getDisplayValue('program') || 'Not Available';
+
+  data.department =
+    profile.getDisplayValue('department') || 'Not Available';
+
+  data.semester =
+    profile.getDisplayValue('semester') || 'Not Available';
+
+  data.academicYear =
+    profile.getDisplayValue('academic_year') || 'Not Available';
+
+  data.enrollmentDate =
+    profile.getDisplayValue('enrollment_date') || '';
+
+  // 5. RETRIEVE FEE STATUS (Card 03)
+  var feeGr = new GlideRecordSecure('x_snc_campuspulse_fee_record');
+  feeGr.addQuery('student', profileSysId);
+  feeGr.orderByDesc('sys_created_on');
+  feeGr.setLimit(1);
+  feeGr.query();
+
+  if (feeGr.next()) {
+    var payStatus = feeGr.getDisplayValue('payment_status') || '';
+    var dueAmount = parseFloat(feeGr.getValue('due_amount')) || 0;
+
+    if (payStatus) {
+      data.feeStatus = dueAmount > 0
+        ? (payStatus + ' (₹' + dueAmount.toLocaleString('en-IN') + ' due)')
+        : payStatus;
+    }
+  }
+
+  // 6. CALCULATE OVERALL ATTENDANCE % (Card 04)
+  var attGr = new GlideRecordSecure('x_snc_campuspulse_attendance_record');
+  attGr.addQuery('student', profileSysId);
+  attGr.query();
+
+  var sumTotalClasses = 0;
+  var sumAttendedClasses = 0;
+  var pctSum = 0;
+  var subjectCount = 0;
+
+  while (attGr.next()) {
+    var tCls = parseInt(attGr.getValue('total_classes'), 10) || 0;
+    var aCls = parseInt(attGr.getValue('attended_classes'), 10) || 0;
+    var rowPct = parseFloat(attGr.getValue('attendance_percentage')) || 0;
+
+    sumTotalClasses += tCls;
+    sumAttendedClasses += aCls;
+    pctSum += rowPct;
+    subjectCount++;
+  }
+
+  if (sumTotalClasses > 0) {
+    var overallPct = Math.round((sumAttendedClasses / sumTotalClasses) * 1000) / 10;
+    data.attendance = overallPct + '%';
+  } else if (subjectCount > 0) {
+    var avgPct = Math.round((pctSum / subjectCount) * 10) / 10;
+    data.attendance = avgPct + '%';
+  }
+
+  // 7. RETRIEVE STUDENT JOURNEY CASES
+  var cases = new GlideRecordSecure('x_snc_campuspulse_student_journey_case');
+  cases.addQuery('student', profileSysId);
+  cases.orderByDesc('sys_created_on');
+  cases.query();
+
+  var hasStatus = cases.isValidField('status');
+
+  while (cases.next()) {
+    data.stats.total++;
+
+    var status = hasStatus ? (cases.getDisplayValue('status') || '') : 'Pending';
+    var normalizedStatus = status.toLowerCase()
+      .replace(/[_-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (normalizedStatus === 'pending') {
+      data.stats.pending++;
+    } else if (normalizedStatus === 'in progress') {
+      data.stats.inProgress++;
+    } else if (normalizedStatus === 'completed') {
+      data.stats.completed++;
+    } else if (normalizedStatus === 'rejected') {
+      data.stats.rejected++;
     }
 
-    // 3. FIND STUDENT PROFILE (Match logged-in user, fallback to first profile for admin preview)
-    var profile = new GlideRecord('x_snc_campuspulse_student_profile');
-    profile.addQuery('user', userSysId);
-    profile.setLimit(1);
-    profile.query();
+    if (data.cases.length < 5) {
+      var displayNum = cases.getValue('case_number') || cases.getValue('number') || 'Request';
 
-    if (!profile.next()) {
-        profile = new GlideRecord('x_snc_campuspulse_student_profile');
-        profile.orderBy('student_id');
-        profile.setLimit(1);
-        profile.query();
-
-        if (!profile.next()) {
-            data.profileFound = false;
-            return;
-        }
+      data.cases.push({
+        number: displayNum,
+        type: cases.getDisplayValue('case_type') || 'Student service request',
+        status: status || 'Status unavailable',
+        created: cases.getDisplayValue('sys_created_on') || ''
+      });
     }
+  }
 
-    var profileSysId = profile.getUniqueValue();
+  // 8. RETRIEVE UPCOMING ACADEMIC CALENDAR EVENTS
+  var calGr = new GlideRecordSecure('x_snc_campuspulse_academic_calendar');
 
-    // 4. RETRIEVE STUDENT INFORMATION
-    data.profileFound = true;
+  if (calGr.isValid()) {
+    calGr.addQuery('end_date', '>=', gs.beginningOfToday());
+    calGr.orderBy('start_date');
+    calGr.setLimit(4);
+    calGr.query();
 
-    var fName = profile.getValue('first_name') || '';
-    var lName = profile.getValue('last_name') || '';
-    data.firstName = fName || data.firstName;
-    data.studentName = (fName + ' ' + lName).trim() || data.studentName;
-
-    data.studentId = profile.getValue('student_id') || 'N/A';
-    data.email = profile.getValue('email') || '';
-    data.phone = profile.getValue('phone') || '';
-
-    data.program = profile.getDisplayValue('program') || 'Not Available';
-    data.department = profile.getDisplayValue('department') || 'Not Available';
-    data.semester = profile.getDisplayValue('semester') || 'Not Available';
-    data.academicYear = profile.getDisplayValue('academic_year') || 'Not Available';
-    data.enrollmentDate = profile.getDisplayValue('enrollment_date') || '';
-
-    // 5. RETRIEVE FEE STATUS (Card 03)
-    var feeGr = new GlideRecord('x_snc_campuspulse_fee_record');
-    feeGr.addQuery('student', profileSysId);
-    feeGr.orderByDesc('sys_created_on');
-    feeGr.setLimit(1);
-    feeGr.query();
-
-    if (feeGr.next()) {
-        var payStatus = feeGr.getDisplayValue('payment_status') || '';
-        var dueAmount = parseFloat(feeGr.getValue('due_amount')) || 0;
-
-        if (payStatus) {
-            data.feeStatus = dueAmount > 0 ? (payStatus + ' (₹' + dueAmount.toLocaleString('en-IN') + ' due)') : payStatus;
-        }
+    while (calGr.next()) {
+      data.upcomingEvents.push({
+        title: calGr.getValue('event_title') || '',
+        category: calGr.getDisplayValue('category') || 'Academic',
+        startDate: calGr.getDisplayValue('start_date') || '',
+        endDate: calGr.getDisplayValue('end_date') || '',
+        semester: calGr.getValue('target_semester') || 'All Semesters',
+        pulseTag: calGr.getDisplayValue('season_pulse_tag') || ''
+      });
     }
-
-    // 6. CALCULATE OVERALL ATTENDANCE % (Card 04)
-    var attGr = new GlideRecord('x_snc_campuspulse_attendance_record');
-    attGr.addQuery('student', profileSysId);
-    attGr.query();
-
-    var sumTotalClasses = 0;
-    var sumAttendedClasses = 0;
-    var pctSum = 0;
-    var subjectCount = 0;
-
-    while (attGr.next()) {
-        var tCls = parseInt(attGr.getValue('total_classes'), 10) || 0;
-        var aCls = parseInt(attGr.getValue('attended_classes'), 10) || 0;
-        var rowPct = parseFloat(attGr.getValue('attendance_percentage')) || 0;
-
-        sumTotalClasses += tCls;
-        sumAttendedClasses += aCls;
-        pctSum += rowPct;
-        subjectCount++;
-    }
-
-    if (sumTotalClasses > 0) {
-        var overallPct = Math.round((sumAttendedClasses / sumTotalClasses) * 1000) / 10;
-        data.attendance = overallPct + '%';
-    } else if (subjectCount > 0) {
-        var avgPct = Math.round((pctSum / subjectCount) * 10) / 10;
-        data.attendance = avgPct + '%';
-    }
-
-    // 7. RETRIEVE STUDENT JOURNEY CASES
-    var cases = new GlideRecord('x_snc_campuspulse_student_journey_case');
-    cases.addQuery('student', profileSysId);
-    cases.orderByDesc('sys_created_on');
-    cases.query();
-
-    var hasStatus = cases.isValidField('status');
-
-    while (cases.next()) {
-        data.stats.total++;
-
-        var status = hasStatus ? (cases.getDisplayValue('status') || '') : 'Pending';
-        var normalizedStatus = status.toLowerCase()
-            .replace(/[_-]/g, ' ')
-            .replace(/\s+/g, ' ')
-            .trim();
-
-        if (normalizedStatus == 'pending') {
-            data.stats.pending++;
-        } else if (normalizedStatus == 'in progress') {
-            data.stats.inProgress++;
-        } else if (normalizedStatus == 'completed') {
-            data.stats.completed++;
-        } else if (normalizedStatus == 'rejected') {
-            data.stats.rejected++;
-        }
-
-        if (data.cases.length < 5) {
-            var displayNum = cases.getValue('case_number') || cases.getValue('number') || 'Request';
-
-            data.cases.push({
-                number: displayNum,
-                type: cases.getDisplayValue('case_type') || 'Student service request',
-                status: status || 'Status unavailable',
-                created: cases.getDisplayValue('sys_created_on') || ''
-            });
-        }
-    }
-
-})();
-
-// 8. RETRIEVE UPCOMING ACADEMIC CALENDAR EVENTS (CP-04)
-    data.upcomingEvents = [];
-    var calGr = new GlideRecord('x_snc_campuspulse_academic_calendar');
-    if (calGr.isValid()) {
-        calGr.addQuery('end_date', '>=', gs.beginningOfToday());
-        calGr.orderBy('start_date');
-        calGr.setLimit(4);
-        calGr.query();
-
-        while (calGr.next()) {
-            data.upcomingEvents.push({
-                title: calGr.getValue('event_title') || '',
-                category: calGr.getDisplayValue('category') || 'Academic',
-                startDate: calGr.getDisplayValue('start_date') || '',
-                endDate: calGr.getDisplayValue('end_date') || '',
-                semester: calGr.getValue('target_semester') || 'All Semesters',
-                pulseTag: calGr.getDisplayValue('season_pulse_tag') || ''
-            });
-        }
-    }]]></script>
+  }
+})();]]></script>
         <servicenow>false</servicenow>
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-28 13:43:36</sys_created_on>
         <sys_id>0081e382e07413107f441096a6768211</sys_id>
-        <sys_mod_count>18</sys_mod_count>
+        <sys_mod_count>41</sys_mod_count>
         <sys_name>CampusPulse Student Dashboard</sys_name>
         <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
         <sys_policy/>
         <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
         <sys_update_name>sp_widget_0081e382e07413107f441096a6768211</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-11-29 13:44:42</sys_updated_on>
+        <sys_updated_on>2026-12-13 06:58:55</sys_updated_on>
         <template><![CDATA[<div class="cp-dashboard">
 
   <!-- SIDEBAR -->
@@ -2177,6 +2129,9 @@
       <a class="cp-nav-link" href="?id=cp_service_catalog&tab=requests">
         <i class="fa fa-folder-open"></i><span>My Requests</span>
       </a>
+      <a class="cp-nav-link" ng-href="?id=campuspulse_login" style="margin-top:14px;border-top:1px solid rgba(143,169,224,.15);padding-top:14px;color:#fca5a5;">
+        <i class="fa fa-sign-out"></i><span>Logout / Switch Role</span>
+      </a>
     </nav>
 
     <div class="cp-sidebar-spacer"></div>
@@ -2185,7 +2140,7 @@
       <div class="cp-help-orb"><i class="fa fa-headphones"></i></div>
       <strong>Need a hand?</strong>
       <p>Your campus support team is here whenever you need us.</p>
-      <a href="?id=cp_service_catalog">Explore support <i class="fa fa-arrow-right"></i></a>
+      <a href="?id=cp_service_catalog&tab=catalog">Explore support <i class="fa fa-arrow-right"></i></a>
     </div>
 
     <div class="cp-side-status">
@@ -2233,7 +2188,7 @@
           </div>
           <div class="cp-user-copy">
             <strong>{{c.data.studentName || 'Student'}}</strong>
-            <small>Student account</small>
+            <small>{{c.data.studentId || 'Student account'}}</small>
           </div>
         </div>
       </div>
@@ -2260,9 +2215,10 @@
         </p>
 
         <div class="cp-hero-actions">
-          <a class="cp-primary-action" href="?id=cp_service_catalog">
+          <a class="cp-primary-action" href="?id=cp_service_catalog&tab=catalog">
             Explore student services <i class="fa fa-arrow-right"></i>
           </a>
+
           <span class="cp-hero-date">
             <i class="fa fa-calendar-o"></i> {{c.data.today}}
           </span>
@@ -2301,7 +2257,7 @@
       <span class="cp-setup-status">LINKING PENDING</span>
     </div>
 
-    <!-- STUDENT IDENTITY BAR (Placed immediately after profile setup notice) -->
+    <!-- STUDENT IDENTITY BAR -->
     <div class="cp-student-identity" ng-if="c.data.profileFound">
       <div>
         <span>STUDENT ID</span>
@@ -2405,35 +2361,35 @@
             <h2>What do you need?</h2>
             <p>Jump straight into the services you use most.</p>
           </div>
-          <a class="cp-text-link" href="?id=cp_service_catalog">
+          <a class="cp-text-link" href="?id=cp_service_catalog&tab=catalog">
             View all <i class="fa fa-arrow-up-right"></i>
           </a>
         </div>
 
         <div class="cp-quick-grid">
 
-          <a class="cp-quick-card cp-quick-blue" href="?id=cp_service_catalog">
+          <a class="cp-quick-card cp-quick-blue" href="?id=cp_service_catalog&tab=fees">
             <div class="cp-quick-icon"><i class="fa fa-credit-card"></i></div>
             <div class="cp-quick-arrow"><i class="fa fa-arrow-up-right"></i></div>
             <strong>Fee management</strong>
             <span>Payments &amp; fee support</span>
           </a>
 
-          <a class="cp-quick-card cp-quick-violet" href="?id=cp_service_catalog">
+          <a class="cp-quick-card cp-quick-violet" href="?id=cp_service_catalog&tab=academics">
             <div class="cp-quick-icon"><i class="fa fa-book"></i></div>
             <div class="cp-quick-arrow"><i class="fa fa-arrow-up-right"></i></div>
             <strong>Academic services</strong>
             <span>Exams &amp; academic help</span>
           </a>
 
-          <a class="cp-quick-card cp-quick-cyan" href="?id=cp_service_catalog">
+          <a class="cp-quick-card cp-quick-cyan" href="?id=cp_service_catalog&tab=hostel">
             <div class="cp-quick-icon"><i class="fa fa-home"></i></div>
             <div class="cp-quick-arrow"><i class="fa fa-arrow-up-right"></i></div>
             <strong>Hostel &amp; campus</strong>
             <span>Accommodation support</span>
           </a>
 
-          <a class="cp-quick-card cp-quick-orange" href="?id=cp_service_catalog">
+          <a class="cp-quick-card cp-quick-orange" href="?id=cp_service_catalog&tab=catalog">
             <div class="cp-quick-icon"><i class="fa fa-life-ring"></i></div>
             <div class="cp-quick-arrow"><i class="fa fa-arrow-up-right"></i></div>
             <strong>Student support</strong>
@@ -2455,7 +2411,7 @@
           <div class="cp-journey-icon"><i class="fa fa-route"></i></div>
         </div>
 
-        <!-- LIVE REQUEST STATISTICS (Immediately after cp-panel-top) -->
+        <!-- LIVE REQUEST STATISTICS -->
         <div class="cp-request-summary">
           <div class="cp-request-stat">
             <strong>{{c.data.stats.total}}</strong>
@@ -2484,7 +2440,7 @@
           </div>
           <strong>Your journey starts here</strong>
           <p>No service requests to show just yet. Once you submit a request, its progress will appear here.</p>
-          <a href="?id=cp_service_catalog">Browse services <i class="fa fa-arrow-right"></i></a>
+          <a href="?id=cp_service_catalog&tab=catalog">Browse services <i class="fa fa-arrow-right"></i></a>
         </div>
 
         <!-- CASE LIST -->
@@ -2512,7 +2468,7 @@
 
     </section>
 
-		<!-- UPCOMING ACADEMIC EVENTS -->
+    <!-- UPCOMING ACADEMIC EVENTS -->
     <section class="cp-glass-panel" style="margin-top:18px;" ng-if="c.data.upcomingEvents && c.data.upcomingEvents.length > 0">
       <div class="cp-panel-top">
         <div>
@@ -2536,7 +2492,7 @@
         </article>
       </div>
     </section>
-    
+
     <!-- BOTTOM FEATURE STRIP -->
     <section class="cp-bottom-feature">
       <div class="cp-feature-left">
@@ -2547,7 +2503,9 @@
           <p>Your workspace uses your authenticated account to access university services.</p>
         </div>
       </div>
+
       <div class="cp-feature-divider"></div>
+
       <div class="cp-feature-right">
         <div class="cp-feature-emblem cp-feature-bell"><i class="fa fa-bell"></i></div>
         <div>

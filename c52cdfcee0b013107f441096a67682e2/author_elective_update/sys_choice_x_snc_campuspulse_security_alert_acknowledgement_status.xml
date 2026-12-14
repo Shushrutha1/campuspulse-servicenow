@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_choice action="INSERT_OR_UPDATE" field="acknowledgement_status" table="x_snc_campuspulse_security_alert" version="3">
+        <sys_choice_set action="INSERT_OR_UPDATE">
+            <element>acknowledgement_status</element>
+            <name>x_snc_campuspulse_security_alert</name>
+            <sys_class_name>sys_choice_set</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-10 14:20:06</sys_created_on>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>acknowledgement_status</sys_name>
+            <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+            <sys_update_name>sys_choice_x_snc_campuspulse_security_alert_acknowledgement_status</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-10 14:20:06</sys_updated_on>
+        </sys_choice_set>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>acknowledgement_status</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Acknowledged</label>
+            <language>en</language>
+            <name>x_snc_campuspulse_security_alert</name>
+            <sequence/>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-10 14:20:30</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-10 14:20:30</sys_updated_on>
+            <value>acknowledged</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>acknowledgement_status</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Dismissed</label>
+            <language>en</language>
+            <name>x_snc_campuspulse_security_alert</name>
+            <sequence/>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-10 14:20:56</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-10 14:20:56</sys_updated_on>
+            <value>dismissed</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>acknowledgement_status</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Unacknowledged</label>
+            <language>en</language>
+            <name>x_snc_campuspulse_security_alert</name>
+            <sequence/>
+            <synonyms/>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-12-10 14:20:06</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-12-10 14:20:06</sys_updated_on>
+            <value>unacknowledged</value>
+        </sys_choice>
+    </sys_choice>
+</record_update>
