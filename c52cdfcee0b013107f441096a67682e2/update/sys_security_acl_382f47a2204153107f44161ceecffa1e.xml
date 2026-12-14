@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl">
+    <sys_security_acl action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <admin_overrides>true</admin_overrides>
+        <advanced>true</advanced>
+        <applies_to/>
+        <condition/>
+        <controlled_by_refs/>
+        <decision_type>allow</decision_type>
+        <description>Allow read for phone in x_snc_campuspulse_student_profile, for users with roles (x_snc_campuspulse.student_profile_user, x_snc_campuspulse.management, x_snc_campuspulse.office, x_snc_campuspulse.student, x_snc_campuspulse.faculty), and if the ACL script returns true.</description>
+        <local_or_existing>Existing</local_or_existing>
+        <name>x_snc_campuspulse_student_profile.phone</name>
+        <operation display_value="read">read</operation>
+        <script><![CDATA[
+answer =
+    current.getValue('user') == gs.getUserID() ||
+    gs.hasRole('x_snc_campuspulse.office') ||
+    gs.hasRole('x_snc_campuspulse.faculty') ||
+    gs.hasRole('x_snc_campuspulse.management');
+]]></script>
+        <security_attribute/>
+        <sys_class_name>sys_security_acl</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-12-12 11:57:55</sys_created_on>
+        <sys_id>382f47a2204153107f44161ceecffa1e</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>x_snc_campuspulse_student_profile.phone</sys_name>
+        <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
+        <sys_update_name>sys_security_acl_382f47a2204153107f44161ceecffa1e</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-12 11:57:55</sys_updated_on>
+        <type display_value="record">record</type>
+    </sys_security_acl>
+</record_update>

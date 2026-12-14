@@ -1,17 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
     <sp_widget action="INSERT_OR_UPDATE">
         <category>custom</category>
-        <client_script><![CDATA[api.controller = function($http, $window) {
+        <client_script><![CDATA[api.controller = function($window) {
   var c = this;
   c.username = '';
   c.password = '';
   c.loading = false;
   c.errorMsg = '';
-
-  // If already logged in with a CampusPulse role, route immediately
-  if (c.data.isLoggedIn && c.data.redirectUrl) {
-    $window.location.href = c.data.redirectUrl;
-  }
 
   c.fillDemo = function(uname) {
     c.username = uname;
@@ -24,29 +19,25 @@
     c.loading = true;
     c.errorMsg = '';
 
-    // Authenticate via ServiceNow's standard login endpoint
-    var body = 'user_name=' + encodeURIComponent(c.username) +
-               '&user_password=' + encodeURIComponent(c.password) +
-               '&sys_action=sysverb_login';
-
-    $http({
-      method: 'POST',
-      url: '/login.do',
-      data: body,
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-    }).then(function() {
-      // Ask Server Script to detect role and return exact target dashboard
-      c.server.get({ action: 'check_role_redirect' }).then(function(res) {
-        c.loading = false;
-        if (res && res.data && res.data.isLoggedIn) {
-          $window.location.href = res.data.redirectUrl;
-        } else {
-          c.errorMsg = 'Invalid username or password. Try one of the Quick Role Demo accounts below.';
-        }
-      });
+    c.server.get({
+      action: 'verify_demo_login',
+      username: c.username.trim().toLowerCase(),
+      password: c.password
+    }).then(function(res) {
+      c.loading = false;
+      var d = (res && res.data) || {};
+      if (d.authenticated && d.redirectUrl) {
+        try {
+          $window.sessionStorage.setItem('cp_active_user', d.username);
+          $window.sessionStorage.setItem('cp_active_role', d.role);
+        } catch (e) {}
+        $window.location.href = d.redirectUrl;
+      } else {
+        c.errorMsg = d.error || 'Invalid University ID or Password. Use CampusPulse@123 or click a Quick Role Demo button.';
+      }
     }, function() {
       c.loading = false;
-      c.errorMsg = 'Authentication failed. Please check credentials and try again.';
+      c.errorMsg = 'Unable to verify credentials. Please try again.';
     });
   };
 };]]></client_script>
@@ -158,36 +149,64 @@
         <public>false</public>
         <roles/>
         <script><![CDATA[(function() {
-  var userId = gs.getUserID();
-  var isLoggedIn = gs.isLoggedIn() && gs.getUserName() !== 'guest';
-  data.isLoggedIn = isLoggedIn;
-
-  function getTargetPortalByRole() {
-    if (gs.hasRole('x_snc_campuspulse.management') ||
-        gs.hasRole('x_snc_campuspulse.office') ||
-        gs.hasRole('x_snc_campuspulse.faculty')) {
-      return '?id=cp_pulse_dashboard';
-    }
-    return '?id=cp_student_dashboard';
+  if (!input || input.action !== 'verify_demo_login') {
+    return;
   }
 
-  if (isLoggedIn) {
-    data.redirectUrl = getTargetPortalByRole();
+  var uname = (input.username || '').trim().toLowerCase();
+  var pwd = (input.password || '').trim();
+
+  if (!uname || pwd !== 'CampusPulse@123') {
+    data.authenticated = false;
+    data.error = 'Invalid credentials. Password for demo accounts is CampusPulse@123.';
+    return;
   }
+
+  // 1. Staff / Faculty / Management accounts
+  var staffMap = {
+    'dean.management': { role: 'management', url: '?id=cp_pulse_dashboard&cp_user=dean.management' },
+    'registrar.office': { role: 'office', url: '?id=cp_pulse_dashboard&cp_user=registrar.office' },
+    'prof.faculty': { role: 'faculty', url: '?id=cp_pulse_dashboard&cp_user=prof.faculty' }
+  };
+
+  if (staffMap[uname]) {
+    data.authenticated = true;
+    data.username = uname;
+    data.role = staffMap[uname].role;
+    data.redirectUrl = staffMap[uname].url;
+    return;
+  }
+
+  // 2. Match any Student ID (cp2026001 .. cp2026100) from Student Profile table
+  var stuGr = new GlideRecord('x_snc_campuspulse_student_profile');
+  stuGr.addQuery('student_id', uname.toUpperCase());
+  stuGr.setLimit(1);
+  stuGr.query();
+
+  if (stuGr.next()) {
+    data.authenticated = true;
+    data.username = uname;
+    data.role = 'student';
+    data.redirectUrl = '?id=cp_student_dashboard&cp_user=' + encodeURIComponent(uname);
+    return;
+  }
+
+  data.authenticated = false;
+  data.error = 'User ID "' + uname + '" not found. Try cp2026001–cp2026100 or a staff account below.';
 })();]]></script>
         <servicenow>false</servicenow>
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-11-28 13:32:12</sys_created_on>
         <sys_id>8deedf42e03413107f441096a6768227</sys_id>
-        <sys_mod_count>3</sys_mod_count>
+        <sys_mod_count>5</sys_mod_count>
         <sys_name>CampusPulse Login</sys_name>
         <sys_package display_value="CampusPulse" source="x_snc_campuspulse">c52cdfcee0b013107f441096a67682e2</sys_package>
         <sys_policy/>
         <sys_scope display_value="CampusPulse">c52cdfcee0b013107f441096a67682e2</sys_scope>
         <sys_update_name>sp_widget_8deedf42e03413107f441096a6768227</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-12-01 07:53:32</sys_updated_on>
+        <sys_updated_on>2026-12-01 14:11:24</sys_updated_on>
         <template><![CDATA[<div class="cp-login-shell">
   <div class="cp-login-orb orb-1"></div>
   <div class="cp-login-orb orb-2"></div>
@@ -227,7 +246,7 @@
 
       <button type="submit" class="cp-login-btn" ng-disabled="c.loading">
         <i class="fa" ng-class="c.loading ? 'fa-spinner fa-spin' : 'fa-sign-in'"></i>
-        {{c.loading ? 'Authenticating & Checking ACLs...' : 'Sign In to CampusPulse'}}
+        {{c.loading ? 'Verifying Role & Routing...' : 'Sign In to CampusPulse'}}
       </button>
     </form>
 
